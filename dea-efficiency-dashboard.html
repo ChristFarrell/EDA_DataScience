@@ -1,0 +1,2019 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>DEA 效率分析儀表板 — Sepulang Sekolah（放學後）</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#12263c; --muted:#5b6b7d; --line:#dde4ec;
+  --navy:#0f2a44; --red:#c8102e; --red-soft:#fdeef0; --gold:#c99700; --gold-soft:#fdf6e0;
+  --teal:#0e7c6b; --teal-soft:#e6f4f1; --blue:#1d6fb8; --blue-soft:#e8f2fa;
+  --purple:#6b3fa0; --purple-soft:#efe7fb;
+  --bar-bg:#e6ecf2; --chip:#eef2f7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c141f; --card:#14202f; --ink:#e8eff7; --muted:#9db0c4; --line:#26374c;
+    --navy:#dbe7f5; --red:#ff6b81; --red-soft:#3a1a22; --gold:#e8c34a; --gold-soft:#38300f;
+    --teal:#3ec9ae; --teal-soft:#10322c; --blue:#6db3e8; --blue-soft:#16304a;
+    --purple:#c4a6ec; --purple-soft:#2c1e44;
+    --bar-bg:#24344a; --chip:#1d2c40;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{min-height:40px;font:inherit}
+.wrap{max-width:1680px;margin:0 auto;padding:20px 24px 48px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+/* language switcher */
+.langbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.langbar .lang-label{font-size:13px;font-weight:700;color:var(--muted)}
+.lang-seg button{padding:6px 16px}
+.lang-seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+
+/* header */
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:26px 26px 22px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.hero{background:#0a1c30;border:1px solid var(--line)}}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,16,46,.55),transparent 70%)}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,36px);font-weight:800;line-height:1.15;position:relative;z-index:1}
+.hero p{margin:0;max-width:960px;color:#c9d8ea;position:relative;z-index:1}
+.hero .yes{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;
+  padding:3px 12px;border-radius:999px;margin-bottom:12px;position:relative;z-index:1}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;position:relative;z-index:1}
+.hero-stats div b{display:block;font-size:20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:600}
+.hero-stats div span{font-size:12px;color:#9db4cc}
+
+/* plain explainer */
+.plain{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.plain .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.plain .pcard .tag{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.plain .pcard h3{margin:4px 0 4px;font-size:16px}
+.plain .pcard p{margin:0;color:var(--muted);font-size:14px}
+.t-red{color:var(--red)} .t-teal{color:var(--teal)} .t-blue{color:var(--blue)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
+.seg{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:6px 18px;border-radius:999px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:#2a4a6e}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:600;
+  padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.chips button[aria-pressed="true"]{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.controls select,.controls input[type="search"]{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:10px;padding:8px 12px}
+.controls .spacer{flex:1}
+.model-note{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.model-note b{color:var(--ink)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .k-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .k-val{font-size:26px;font-weight:800;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.2}
+.kpi .k-sub{font-size:13px;color:var(--muted)}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel .sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sticky{position:sticky;top:14px}
+
+/* chart */
+.chart-box{width:100%}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* heatmap */
+.heat{display:flex;flex-direction:column;gap:3px;max-height:560px;overflow-y:auto;padding-right:4px}
+.heat-row{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:3px;align-items:stretch;
+  border:0;background:none;padding:0;width:100%;color:var(--ink);cursor:pointer;text-align:left}
+.heat-head{cursor:default;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.heat-head span{padding:2px 6px;display:flex;align-items:flex-end}
+.heat-head span:not(:first-child){justify-content:center;text-align:center}
+.heat-title{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border-radius:6px;font-size:12.5px;font-weight:600;line-height:1.3}
+.heat-title .ht{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heat-row:hover .heat-title{background:var(--chip)}
+.heat-row.selected .heat-title{background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.heat-cell{display:flex;align-items:center;justify-content:center;border-radius:6px;min-height:30px;padding:3px 2px;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#fff;text-align:center}
+.heat-row.selected .heat-cell{box-shadow:inset 0 0 0 2px var(--ink)}
+.heat-scale{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.heat-scale .grad{flex:1;height:10px;border-radius:99px;
+  background:linear-gradient(90deg,hsl(4,72%,44%),hsl(42,88%,46%),hsl(165,78%,32%))}
+
+/* rows */
+.rows{display:flex;flex-direction:column;max-height:640px;overflow-y:auto;padding-right:4px}
+.row{flex:0 0 auto;display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:12px 8px;border-top:1px solid var(--line);
+  cursor:pointer;border-radius:8px;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;color:var(--ink)}
+.row:hover{background:var(--chip)}
+.row.selected{background:var(--blue-soft)}
+.row .rank{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:600;color:var(--muted);padding-top:2px}
+.row .title{overflow-wrap:anywhere;font-weight:600;font-size:14.5px;line-height:1.4}
+.row .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.typechip{flex:none;white-space:nowrap;word-break:keep-all;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;vertical-align:1px}
+.tc-sejarah{background:var(--gold-soft);color:var(--gold)}
+.tc-geo{background:var(--red-soft);color:var(--red)}
+.tc-eko{background:var(--teal-soft);color:var(--teal)}
+.tc-aga{background:var(--blue-soft);color:var(--blue)}
+.tc-sain{background:var(--purple-soft);color:var(--purple)}
+.row .score{text-align:right;min-width:92px}
+.row .score b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:17px}
+.row .score .frontier-tag{display:block;font-size:11px;font-weight:800;color:var(--teal)}
+.bar{display:block;height:6px;background:var(--bar-bg);border-radius:99px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.bar i.hi{background:var(--teal)} .bar i.lo{background:var(--red)}
+.empty{padding:28px 8px;color:var(--muted);text-align:center}
+
+/* detail */
+.detail-score{font-size:44px;font-weight:800;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1}
+.detail-title{font-weight:700;font-size:16px;line-height:1.4;margin:8px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:600;text-align:right}
+.verdict{border-radius:12px;padding:12px 14px;font-size:14px}
+.verdict.good{background:var(--teal-soft)} .verdict.mid{background:var(--gold-soft)} .verdict.bad{background:var(--red-soft)}
+.peers{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
+.peers li{padding:7px 0;border-top:1px dashed var(--line)}
+.peers .lam{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--muted)}
+.del-btn{margin-top:14px;border:1px solid var(--line);background:transparent;color:var(--red);
+  border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+
+/* add form */
+form.add{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form.add label{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+form.add .full{grid-column:1/-1}
+form.add input,form.add select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 12px;width:100%}
+.btn-primary{grid-column:1/-1;background:var(--red);color:#fff;border:0;border-radius:12px;
+  padding:12px;font-weight:800;cursor:pointer;font-size:15px}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;
+  padding:8px 14px;font-weight:600;cursor:pointer}
+.form-msg{grid-column:1/-1;font-size:13.5px;margin:0}
+.form-msg.err{color:var(--red)} .form-msg.ok{color:var(--teal)}
+
+/* learn */
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.learn p,.learn li{color:var(--muted);font-size:14px}
+.learn b{color:var(--ink)}
+.learn ul{margin:6px 0;padding-left:18px}
+.formula{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--chip);border-radius:10px;
+  padding:12px 14px;font-size:13.5px;overflow-wrap:anywhere;color:var(--ink)}
+.insight{background:var(--gold-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.insight h2{margin:0 0 6px;font-size:16px}
+.insight p{margin:0;color:var(--ink);font-size:14.5px}
+footer{margin-top:22px;color:var(--muted);font-size:13px}
+footer a{color:var(--blue)}
+
+
+/* ---- reference configuration, our colours ---- */
+.hero{background:#0f2a44;color:#fff;border-radius:18px;padding:26px 26px 22px;position:relative;overflow:hidden;margin-bottom:14px}
+@media (prefers-color-scheme:dark){.hero{background:#0a1c30;border:1px solid var(--line)}}
+.hero::after{display:block}
+.hero .channel-line{color:#b9cce0;font-size:14px;margin:0 0 8px;position:relative;z-index:1}
+.hero .channel-line b{color:#fff}
+.hero h1{font-family:Georgia,"Times New Roman","Songti TC","PMingLiU",serif;font-size:clamp(28px,4.2vw,42px);line-height:1.2;display:inline-block;vertical-align:middle;margin:0 14px 8px 0;color:#fff;position:relative;z-index:1}
+.snapshot{display:inline-block;vertical-align:middle;background:#e6f4f1;color:#0a5c4f;
+  font-weight:700;font-size:13px;padding:4px 14px;border-radius:999px;margin-bottom:8px;position:relative;z-index:1}
+.hero p.hero-desc{color:#c9d8ea;max-width:980px;position:relative;z-index:1}
+.hero-stats div span{color:#9db4cc}
+.hero-stats div b{color:#fff}
+.panel h2,.section-head h2,.insight-card h3{font-family:Georgia,"Times New Roman","Songti TC","PMingLiU",serif}
+.insight-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 14px}
+.insight-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);
+  border-radius:12px;padding:16px 18px}
+.insight-card:nth-child(2){border-top-color:var(--red)}
+.insight-card:nth-child(3){border-top-color:var(--blue)}
+.insight-card:nth-child(4){border-top-color:var(--gold)}
+.insight-card h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.insight-card p{margin:0;color:var(--muted);font-size:14px}
+.insight-card p b{color:var(--ink)}
+.kpis{grid-template-columns:repeat(5,1fr)}
+.filter-panel{position:sticky;top:12px;z-index:30;box-shadow:0 8px 28px rgba(15,42,68,.10);margin-bottom:8px}
+.filter-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:16px 22px}
+.field>span,.field>label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.field input[type="search"],.field select{width:100%;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);border-radius:10px;padding:9px 12px;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pills button{border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;
+  padding:6px 16px;border-radius:999px;cursor:pointer;min-height:38px}
+.pills button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.pills button[aria-pressed="true"]{background:#2a4a6e;color:#fff}}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type="range"]{flex:1;accent-color:var(--red);min-height:32px}
+.range-label{font-size:13px;color:var(--muted);margin-top:2px}
+.checkline{display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer}
+.checkline input{width:18px;height:18px;min-height:18px;margin-top:2px;accent-color:var(--red)}
+.filter-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);
+  margin-top:16px;padding-top:14px}
+.btn-csv{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
+.btn-import{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn-import input{display:none}
+.showing{margin-left:auto;color:var(--muted);font-size:14px}
+.showing b{color:var(--ink)}
+.csv-msg{flex-basis:100%;font-size:13.5px;margin:0}
+.csv-msg.err{color:var(--red)} .csv-msg.ok{color:var(--teal)}
+.filter-panel .model-note{margin:12px 0 0}
+.section-head{margin:30px 0 14px}
+.section-head .num{color:var(--red);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-weight:700;font-size:15px;margin-right:10px}
+.section-head h2{display:inline;font-size:clamp(24px,3.4vw,32px)}
+.section-head p{color:var(--muted);max-width:980px;margin:8px 0 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.hist-box svg,.scatter-box svg{width:100%;height:auto;display:block}
+.caption{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.detail-video-title{font-weight:700;font-size:15.5px;line-height:1.45;margin:4px 0 2px}
+.detail-empty{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.original-title{color:var(--muted);font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}
+.yt-link{color:var(--red);font-weight:700;text-decoration:none;font-size:14px}
+.spear{display:grid;gap:4px}
+.spear .sp-head,.spear .sp-row{display:grid;grid-template-columns:96px repeat(5,1fr);gap:4px;align-items:stretch}
+.spear .sp-head span{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;padding:4px 2px}
+.spear .sp-row .sp-name{font-size:13px;font-weight:700;display:flex;align-items:center}
+.spear .sp-cell{border-radius:8px;min-height:44px;display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:700;font-size:14px}
+.vtable-wrap{min-width:0;max-height:640px;overflow-y:auto}
+table.vtable thead th{position:sticky;top:0;background:var(--card);z-index:2}
+table.vtable{width:100%;border-collapse:collapse;font-size:14px}
+table.vtable th{text-align:left;font-size:12.5px;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 8px}
+table.vtable th button{border:0;background:none;color:inherit;font:inherit;font-weight:800;cursor:pointer;
+  padding:4px 0;min-height:32px;text-align:left}
+table.vtable td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.vtable tbody tr{cursor:pointer}
+table.vtable tbody tr:hover{background:var(--chip)}
+table.vtable tbody tr.selected{background:var(--blue-soft)}
+table.vtable .num-cell{text-align:right;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap}
+table.vtable th.num-th{text-align:right}
+table.vtable th.num-th button{text-align:right}
+.vt-title{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.vt-original{color:var(--muted);font-size:12px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.vt-date{white-space:nowrap;color:var(--muted)}
+@media (max-width:1180px){
+  .insight-cards{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .filter-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .two-col{grid-template-columns:1fr}
+  .filter-panel{position:static}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .insight-cards{grid-template-columns:1fr}
+  .filter-grid{grid-template-columns:1fr}
+  .showing{margin-left:0}
+  .spear .sp-head,.spear .sp-row{grid-template-columns:62px repeat(5,1fr)}
+  .spear .sp-cell{font-size:12px;min-height:38px}
+  table.vtable thead{display:none}
+  table.vtable,table.vtable tbody,table.vtable tr,table.vtable td{display:block;width:100%}
+  table.vtable tbody tr{border-bottom:1px solid var(--line);padding:8px 0}
+  table.vtable td{border-bottom:0;padding:3px 8px;display:flex;justify-content:space-between;gap:14px}
+  table.vtable td::before{content:attr(data-label);color:var(--muted);font-weight:700;font-size:12px;flex:none}
+  table.vtable td.vt-title-cell{display:block}
+  table.vtable td.vt-title-cell::before{display:none}
+  table.vtable .num-cell{text-align:right}
+}
+
+@media (max-width:860px){
+  .wrap{padding:14px 12px 40px}
+  .plain{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr}
+  .learn{grid-template-columns:1fr}
+  .sticky{position:static}
+  .hero{padding:20px}
+  .row{grid-template-columns:28px 1fr}
+  .row .score{grid-column:2;text-align:left;min-width:0}
+  .row .score .bar{max-width:220px}
+  form.add{grid-template-columns:1fr}
+  .heat-title .typechip{display:none}
+  .heat-cell{font-size:11px}
+}
+
+/* ---- header Sepulang Sekolah: hijau papan tulis + kuning hangat (edukasi, bukan pemerintah) ---- */
+.hero{background:linear-gradient(135deg,#0b352c 0%,#0e4a3a 55%,#146653 100%);color:#f4fbf7}
+@media (prefers-color-scheme:dark){
+  .hero{background:linear-gradient(135deg,#08261f 0%,#0b3a2e 55%,#0f4f3f 100%);color:#f4fbf7;border:1px solid #1d5c4a}
+}
+.hero::after{background:radial-gradient(circle,rgba(232,195,74,.32),transparent 70%)}
+.channel-row{position:relative;z-index:1;margin-bottom:10px}
+.channel-row .channel-line{margin:0}
+.hero .channel-line{color:#bfe0d2}
+.hero .channel-line b{color:#ffffff}
+.hero h1{color:#ffffff}
+.snapshot{background:#f2c94c;color:#3a2c00;box-shadow:none}
+.hero p.hero-desc{color:#d3e9de}
+.hero-stats div b{color:#ffffff}
+.hero-stats div span{color:#a9cdbd}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="langbar">
+    <span class="lang-label" data-i18n="langLabel">語言</span>
+    <div class="seg lang-seg" role="group" aria-label="Language / Bahasa / 語言">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      <button type="button" data-lang="zh" aria-pressed="true">CN-TW</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="channel-row">
+      <p class="channel-line" data-i18n="channelLine"></p>
+    </div>
+    <h1 data-i18n="heroTitle"></h1><span class="snapshot" data-i18n="snapshot"></span>
+    <p class="hero-desc" data-i18n="heroDesc"></p>
+    <div class="hero-stats">
+      <div><b data-i18n="stat1v"></b><span data-i18n="stat1"></span></div>
+      <div><b data-i18n="stat2v"></b><span data-i18n="stat2"></span></div>
+      <div><b data-i18n="stat3v"></b><span data-i18n="stat3"></span></div>
+      <div><b>200</b><span data-i18n="stat4"></span></div>
+    </div>
+  </header>
+
+  <section class="insight-cards" id="insight-cards"></section>
+  <section class="kpis" id="kpis" data-i18n-aria="kpiAria" aria-label="摘要"></section>
+
+  <section class="panel filter-panel">
+    <h2 data-i18n="dataFilters"></h2>
+    <div class="filter-grid">
+      <div class="field">
+        <span data-i18n="typeMulti"></span>
+        <div class="pills" id="filter-chips" role="group" data-i18n-aria="filterAria" aria-label="影片主題篩選"></div>
+        <div class="seg" role="group" data-i18n-aria="modelAria" aria-label="DEA 模型">
+          <button id="btn-ccr" aria-pressed="true">CCR</button>
+          <button id="btn-bcc" aria-pressed="false">BCC</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="search" data-i18n="keyword"></label>
+        <input type="search" id="search" data-i18n-ph="searchPh" placeholder="">
+        <label for="sort" data-i18n="sortLabel"></label>
+        <select id="sort" data-i18n-aria="sortAria" aria-label="排序">
+          <option value="eff" data-i18n="sortEff"></option>
+          <option value="views" data-i18n="sortViews"></option>
+          <option value="dur" data-i18n="sortDur"></option>
+          <option value="date" data-i18n="sortDate"></option>
+        </select>
+      </div>
+      <div class="field">
+        <span data-i18n="durRange"></span>
+        <div class="range-row"><input type="range" id="dur-min" min="0" max="72" step="1" value="0" aria-label="min"></div>
+        <div class="range-row"><input type="range" id="dur-max" min="0" max="72" step="1" value="72" aria-label="max"></div>
+        <div class="range-label" id="dur-label"></div>
+      </div>
+      <div class="field">
+        <label for="min-views" data-i18n="minViews"></label>
+        <select id="min-views">
+          <option value="0" data-i18n="minViewsNone"></option>
+          <option value="500000">500,000</option>
+          <option value="1000000">1,000,000</option>
+          <option value="2000000">2,000,000</option>
+          <option value="3000000">3,000,000</option>
+        </select>
+        <label class="checkline"><input type="checkbox" id="only-frontier"><span data-i18n="onlyFrontier"></span></label>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-ghost" id="reset-filters" type="button" data-i18n="resetFilters"></button>
+      <button class="btn-csv" id="download-csv" type="button" data-i18n="downloadCsv"></button>
+      <label class="btn-import"><span data-i18n="importCsv"></span><input type="file" id="import-csv" accept=".csv,text/csv"></label>
+      <span class="showing" id="showing"></span>
+      <p class="csv-msg" id="csv-msg" hidden></p>
+    </div>
+    <p class="model-note" id="model-note"></p>
+  </section>
+
+  <div class="section-head"><span class="num">01</span><h2 data-i18n="sec1t"></h2><p data-i18n="sec1p"></p></div>
+  <div class="two-col">
+    <section class="panel"><h2 data-i18n="histViewsT"></h2><p class="sub" data-i18n="histViewsS"></p><div class="hist-box" id="hist-views"></div></section>
+    <section class="panel"><h2 data-i18n="histLogT"></h2><p class="sub" data-i18n="histLogS"></p><div class="hist-box" id="hist-log"></div></section>
+  </div>
+
+  <div class="section-head"><span class="num">02</span><h2 data-i18n="sec2t"></h2><p data-i18n="sec2p"></p></div>
+
+  <section class="plain" data-i18n-aria="plainAria" aria-label="簡單說明">
+    <div class="pcard">
+      <span class="tag t-red" data-i18n="card1tag">投入 = 成本</span>
+      <h3 data-i18n="card1h">片長 + 上架天數</h3>
+      <p data-i18n="card1p">片長越長、上架越久，視為「投入」越大：製作時間更多，被觀看的機會也更久。</p>
+    </div>
+    <div class="pcard">
+      <span class="tag t-teal" data-i18n="card2tag">產出 = 成果</span>
+      <h3 data-i18n="card2h">觀看次數</h3>
+      <p data-i18n="card2p">從投入得到的成果。同樣的投入換到越多觀看次數，就越有效率。</p>
+    </div>
+    <div class="pcard">
+      <span class="tag t-blue" data-i18n="card3tag">分數 0 – 1</span>
+      <h3 data-i18n="card3h">1.00 = 最有效率</h3>
+      <p data-i18n="card3p">分數 1.00 的影片位在效率前緣（<i>frontier</i>），是其他影片的標竿。0.50 表示只有最佳標竿的一半效率。</p>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="stack">
+      <section class="panel">
+        <h2 data-i18n="chartTitle">效率地圖</h2>
+        <p class="sub" data-i18n="chartSub">X 軸 = 片長，Y 軸 = 觀看次數（皆為對數尺度）。越靠左上越有效率。點擊圓點查看詳情。</p>
+        <div class="chart-box" id="chart"></div>
+        <div class="legend">
+          <span><i style="background:var(--teal)"></i><span data-i18n="legendFrontier">前緣（分數 1.00）</span></span>
+          <span><i style="background:var(--blue)"></i><span data-i18n="legendMid">效率中等</span></span>
+          <span><i style="background:var(--red)"></i><span data-i18n="legendLow">效率較低</span></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="heatTitle">效率熱力圖</h2>
+        <p class="sub" id="heat-sub"></p>
+        <div class="heat" id="heatmap"></div>
+        <div class="heat-scale"><span data-i18n="heatLow">紅色 = 較弱</span><span class="grad" aria-hidden="true"></span><span data-i18n="heatHigh">綠色 = 較強 / 前緣</span></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="rowsTitle">影片排名</h2>
+        <p class="sub" id="rows-sub"></p>
+        <div class="rows" id="rows"></div>
+      </section>
+    </div>
+
+    <div class="stack sticky">
+      <section class="panel" id="detail">
+        <h2 data-i18n="detailTitle"></h2>
+        <p class="detail-video-title" id="detail-video-title"></p>
+        <p class="original-title" id="detail-original"></p>
+        <p class="detail-empty" id="detail-empty" hidden></p>
+        <p style="margin:0 0 10px"><a class="yt-link" id="detail-link" href="#" target="_blank" rel="noopener" hidden></a></p>
+        <div id="detail-info" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="addTitle">放入你自己的影片</h2>
+        <p class="sub" data-i18n="addSub">任何印尼影片都可以加入 — 其他頻道，甚至 電腦王阿達 的影片也行。選一個主題、填入數字，DEA 分數會立即重新計算。</p>
+        <form class="add" id="add-form">
+          <label class="full"><span data-i18n="formTitle">影片標題</span>
+            <input name="title" required data-i18n-ph="phTitle" placeholder="例：為什麼某個國家……">
+          </label>
+          <label><span data-i18n="formType">主題</span>
+            <select name="type">
+              <option value="Sejarah" data-i18n="typeSejarah">歷史</option>
+              <option value="Geopolitik" data-i18n="typeGeopolitik">國家與地緣政治</option>
+              <option value="Ekonomi" data-i18n="typeEkonomi">經濟與商業</option>
+              <option value="Agama &amp; Budaya" data-i18n="typeAgama">宗教與文化</option>
+              <option value="Sains &amp; Teknologi" data-i18n="typeSains">科學與科技</option>
+            </select>
+          </label>
+          <label><span data-i18n="formDur">片長（分鐘）</span>
+            <input name="dur" type="number" min="0.1" step="0.1" required data-i18n-ph="phDur" placeholder="例：2.5">
+          </label>
+          <label><span data-i18n="formDays">已上架（天）</span>
+            <input name="days" type="number" min="1" step="1" required data-i18n-ph="phDays" placeholder="例：7">
+          </label>
+          <label><span data-i18n="formViews">觀看次數</span>
+            <input name="views" type="number" min="1" step="1" required data-i18n-ph="phViews" placeholder="例：50000">
+          </label>
+          <label class="full"><span data-i18n="formYt"></span>
+            <input name="yt" data-i18n-ph="phYt" placeholder="">
+          </label>
+          <p class="form-msg" id="form-msg" hidden></p>
+          <button class="btn-primary" type="submit" data-i18n="submitBtn">加入並重新計算</button>
+        </form>
+        <p style="margin:12px 0 0"><button class="btn-ghost" id="reset-btn" type="button" data-i18n="resetBtn">還原原始資料（200 支影片）</button></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="section-head"><span class="num">03</span><h2 data-i18n="sec3t"></h2><p data-i18n="sec3p"></p></div>
+  <div class="two-col">
+    <section class="panel"><h2 data-i18n="scat1t"></h2><p class="sub" data-i18n="scat1s"></p>
+      <div class="scatter-box" id="scatter1"></div><p class="caption" id="scatter1-cap"></p></section>
+    <section class="panel"><h2 data-i18n="scat2t"></h2><p class="sub" data-i18n="scat2s"></p>
+      <div class="scatter-box" id="scatter2"></div><p class="caption" id="scatter2-cap"></p></section>
+  </div>
+  <section class="panel" style="margin-top:14px">
+    <h2 data-i18n="spearT"></h2><p class="sub" data-i18n="spearS"></p>
+    <div class="spear" id="spearman"></div>
+    <p class="caption" data-i18n="spearNote"></p>
+  </section>
+
+  <div class="section-head"><span class="num">04</span><h2 data-i18n="sec4t"></h2><p data-i18n="sec4p"></p></div>
+  <section class="panel"><div class="vtable-wrap" id="vtable"></div></section>
+
+  <div class="learn">
+    <section class="panel">
+      <h2 data-i18n="learn1Title">CCR 與 BCC 有什麼不同？</h2>
+      <p data-i18n="learn1p1"><b>CCR</b> 假設所有影片規模相同：13 分鐘的影片和 71 分鐘的對談節目，用完全相同的尺來衡量。</p>
+      <p data-i18n="learn1p2"><b>BCC</b> 對規模比較公平：影片會和大小相近的影片比較，所以分數通常較高。CCR 與 BCC 的差距反映的是<i>規模</i>問題 — 例如對談節目格式太長。</p>
+      <p data-i18n="learn1p3">試著點上方 BCC：有些影片會升到 1.00，因為以它們的規模來說已經是最好的。</p>
+    </section>
+    <section class="panel">
+      <h2 data-i18n="learn2Title">背後的公式</h2>
+      <p data-i18n="learn2p1">對每支影片，DEA 會找出一組對它最有利的權重，前提是其他任何影片都不能看起來超過 100% 有效率：</p>
+      <div class="formula" data-i18n="formula">最大化 (u · 觀看) &nbsp;使得&nbsp; v₁·片長 + v₂·天數 = 1,<br>u·觀看ⱼ − v₁·片長ⱼ − v₂·天數ⱼ ≤ 0 &nbsp;∀j</div>
+      <p data-i18n="learn2p2">本儀表板直接在瀏覽器中求解其<i>包絡形式</i>（線性規劃），並找出 <b>peer</b> — 作為每支影片比較標竿的影片。</p>
+    </section>
+  </div>
+
+  <footer>
+    <p data-i18n="footer">資料：Sepulang Sekolah（放學後）（@sepulangsekolah）最近 200 支公開影片（Videos 分頁，2025 年 9 月 5 日至 2026 年 12 月 16 日，會員專屬影片不列入），觀看次數與片長截至 2026 年 12 月 17 日，來源 <a href="https://www.youtube.com/@sepulangsekolah/videos" target="_blank" rel="noopener">YouTube 頻道</a>。觀看次數是截至該日的累計總數，較新的影片還來不及累積到和舊影片一樣多 — 這正是把「上架天數」當作投入的原因。片長是製作投入的代理指標，並非實際成本。影片主題依標題內容分類（歷史／國家與地緣政治／經濟與商業／宗教與文化／科學與科技）。</p>
+    <p data-i18n="footerNote"></p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- data asli: 200 video publik terakhir Sepulang Sekolah (tab Videos), per 17 Des 2026 (YouTube) ---------- */
+var SEED = [
+ {"t": "KENAPA BANYAK ISTILAH ISLAM DI DUNE? Mahdi, Lisan Al-Gaib! Ada Sejarah Nyata? | Learning By Googling", "type": "Agama & Budaya", "date": "16 Des 2026", "durStr": "21:34", "dur": 21.57, "days": 1, "views": 486244, "yt": "62qPSAk8RFw", "tEn": "WHY ARE THERE SO MANY ISLAMIC TERMS IN DUNE? Mahdi, Lisan al-Gaib! Is There Real History Behind It? | Learning By Googling", "tZh": "為什麼《沙丘》裡有這麼多伊斯蘭詞彙？Mahdi、Lisan al-Gaib！背後有真實歷史嗎？| Learning By Googling"},
+ {"t": "DR. DOOM DI DUNIA NYATA?! Tahanan Misterius, Penyihir, hingga Diktator! | Learning By Googling", "type": "Agama & Budaya", "date": "14 Des 2026", "durStr": "19:55", "dur": 19.92, "days": 3, "views": 608419, "yt": "ZNhbrTP1j7Q", "tEn": "DR. DOOM IN THE REAL WORLD?! Mysterious Prisoners, Sorcerers, and Dictators! | Learning By Googling", "tZh": "現實世界中的末日博士？！神秘囚犯、巫師與獨裁者！| Learning By Googling"},
+ {"t": "Judol ASEAN MAKIN DIBASMI, MAKIN MENGGILA! Apa Rahasia Bandarnya? | Learning By Googling", "type": "Ekonomi", "date": "11 Des 2026", "durStr": "21:35", "dur": 21.58, "days": 6, "views": 744207, "yt": "uL-9bzuxX5s", "tEn": "ASEAN ONLINE GAMBLING: THE MORE IT'S CRACKED DOWN ON, THE CRAZIER IT GETS! What's the Bookies' Secret? | Learning By Googling", "tZh": "東協網路賭博越打擊越瘋狂！莊家的秘密是什麼？| Learning By Googling"},
+ {"t": "OBAT AWET MUDA DITEMUKAN?! Bikin Kurus, Bikin Panjang Umur? Apa Efek Sampingnya? |LearningByGoogling", "type": "Sains & Teknologi", "date": "9 Des 2026", "durStr": "18:47", "dur": 18.78, "days": 8, "views": 443443, "yt": "vvYA9C4yRz4", "tEn": "YOUTH-RESTORING DRUG DISCOVERED?! Makes You Slim, Makes You Live Longer? What Are the Side Effects? | Learning By Googling", "tZh": "回春藥被發現了？！能變瘦、能長壽？副作用是什麼？| Learning By Googling"},
+ {"t": "Pengangguran Profesional! DIBAYAR UNTUK DIAM, Hasilkan 1,3 M Pertahun! Laku Keras! | LearnByGoogling", "type": "Ekonomi", "date": "7 Des 2026", "durStr": "15:00", "dur": 15.0, "days": 10, "views": 378568, "yt": "vKwCamZHxzE", "tEn": "Professional Unemployed! PAID TO STAY SILENT, Earning 1.3 Billion a Year! Selling Like Hotcakes! | Learning By Googling", "tZh": "職業失業者！坐著不說話就有人付錢，年賺 13 億！超搶手！| Learning By Googling"},
+ {"t": "BUZZER INDONESIA DISOROT DUNIA! Bisnis Miliaran Rupiah, Rakyat Dimanipulasi! | Learning By Googling", "type": "Geopolitik", "date": "4 Des 2026", "durStr": "19:25", "dur": 19.42, "days": 13, "views": 714690, "yt": "CCg_CA7GlEs", "tEn": "INDONESIAN BUZZERS IN THE WORLD'S SPOTLIGHT! A Billion-Rupiah Business, the People Manipulated! | Learning By Googling", "tZh": "印尼網軍（buzzer）被全世界關注！數十億印尼盾的生意，人民被操縱！| Learning By Googling"},
+ {"t": "WABAH 'ABU JANDA KECIL'! Kenapa Influencer Arab Malah Kampanye Anti Islam? | Learning By Googling", "type": "Agama & Budaya", "date": "2 Des 2026", "durStr": "21:54", "dur": 21.9, "days": 15, "views": 584812, "yt": "QqzYF7kidT0", "tEn": "THE 'LITTLE ABU JANDA' PLAGUE! Why Are Arab Influencers Campaigning Against Islam? | Learning By Googling", "tZh": "「小 Abu Janda」之災！為什麼阿拉伯網紅反而宣傳反伊斯蘭？| Learning By Googling"},
+ {"t": "Ketika Indonesia Terancam \"KABINET BAYANGAN!\" CIA Ikut Main! Berakhir Dibantai? | LearningByGoogling", "type": "Sejarah", "date": "30 Nov 2026", "durStr": "20:58", "dur": 20.97, "days": 17, "views": 562241, "yt": "8r856QRDnSE", "tEn": "When Indonesia Was Threatened by a \"SHADOW CABINET!\" The CIA Was Involved! Did It End in a Massacre? | Learning By Googling", "tZh": "當印尼受到「影子內閣」威脅！CIA 也插手！最後以屠殺收場？| Learning By Googling"},
+ {"t": "JERMAN ALAMI KRISIS? Dulu Raja Industri, Sekarang Dihajar China! | Learning By Googling", "type": "Ekonomi", "date": "27 Nov 2026", "durStr": "19:00", "dur": 19.0, "days": 20, "views": 705116, "yt": "K2m9q1xyyM4", "tEn": "GERMANY IN CRISIS? Once the King of Industry, Now Hammered by China! | Learning By Googling", "tZh": "德國陷入危機？曾是工業之王，如今被中國痛擊！| Learning By Googling"},
+ {"t": "GTA VI \"BUNUH\" INDUSTRI GAME?! Terlalu Mahal, Terlalu Besar, Terlalu Sukses! | Learning By Googling", "type": "Ekonomi", "date": "25 Nov 2026", "durStr": "17:30", "dur": 17.5, "days": 22, "views": 1753008, "yt": "mIcrUQiUoCA", "tEn": "GTA VI \"KILLS\" THE GAME INDUSTRY?! Too Expensive, Too Big, Too Successful! | Learning By Googling", "tZh": "GTA VI「殺死」遊戲產業？！太貴、太大、太成功！| Learning By Googling"},
+ {"t": "AS - Inggris Hampir PERANG GARA-GARA BABI! Kapal Perang Stand By! Pig War! | Learning By Googling", "type": "Sejarah", "date": "23 Nov 2026", "durStr": "17:40", "dur": 17.67, "days": 24, "views": 259103, "yt": "xOwNavhahi8", "tEn": "The US and Britain Nearly WENT TO WAR OVER A PIG! Warships on Standby! The Pig War! | Learning By Googling", "tZh": "美國與英國差點為了豬開戰！軍艦待命！豬戰爭！| Learning By Googling"},
+ {"t": "Anak Muda India Lebih Pilih NGUTANG Daripada Nabung! Kenapa? Pemerintah Pusing! | LearningByGoogling", "type": "Ekonomi", "date": "20 Nov 2026", "durStr": "16:58", "dur": 16.97, "days": 27, "views": 1329037, "yt": "iJsijih5G6o", "tEn": "Young Indians Prefer BORROWING Over Saving! Why? The Government Is Worried! | Learning By Googling", "tZh": "印度年輕人寧願借錢也不存錢！為什麼？政府很頭痛！| Learning By Googling"},
+ {"t": "PEKERJA KORUT SUSUPI PERUSAHAAN AS! Ribuan Pakai ID Palsu! Mustahil Diberantas? | LearningByGoogling", "type": "Geopolitik", "date": "18 Nov 2026", "durStr": "19:13", "dur": 19.22, "days": 29, "views": 606482, "yt": "LDUt_ZUA0GA", "tEn": "NORTH KOREAN WORKERS INFILTRATE US COMPANIES! Thousands Using Fake IDs! Impossible to Eradicate? | Learning By Googling", "tZh": "北韓勞工滲透美國公司！數千人使用假身分！無法根除？| Learning By Googling"},
+ {"t": "MALAYSIA JADI “SINGAPORE MURAH”? Orang Asing Ramai-Ramai Pindah! Warlok Resah! |Learning By Googling", "type": "Geopolitik", "date": "16 Nov 2026", "durStr": "18:35", "dur": 18.58, "days": 31, "views": 691191, "yt": "SowuRfpFpug", "tEn": "MALAYSIA BECOMES A \"CHEAP SINGAPORE\"? Foreigners Moving There in Droves! Locals Anxious! | Learning By Googling", "tZh": "馬來西亞變成「便宜版新加坡」？外國人大量移入！本地人不安！| Learning By Googling"},
+ {"t": "DUNIA DISERANG HACKER! Freezer & Bank Kena! Indonesia Siaga, Siapa Dalangnya? | Learning By Googling", "type": "Sains & Teknologi", "date": "13 Nov 2026", "durStr": "18:59", "dur": 18.98, "days": 34, "views": 770749, "yt": "AyZVdIZg0fg", "tEn": "THE WORLD UNDER HACKER ATTACK! Freezers & Banks Hit! Indonesia on Alert, Who's Behind It? | Learning By Googling", "tZh": "世界遭到駭客攻擊！冷凍庫與銀行中招！印尼警戒，幕後黑手是誰？| Learning By Googling"},
+ {"t": "HUTANG DUNIA PECAH REKOR! Rakyat yang Bayar? Lebih Parah Dari Era PD II! | Learning By Googling", "type": "Ekonomi", "date": "11 Nov 2026", "durStr": "18:10", "dur": 18.17, "days": 36, "views": 1066854, "yt": "QtDy1wxbYHk", "tEn": "GLOBAL DEBT BREAKS RECORDS! The People Pay for It? Worse Than the WWII Era! | Learning By Googling", "tZh": "全球債務創新高！由人民買單？比二戰時期更糟！| Learning By Googling"},
+ {"t": "GEN Z AMERIKA MAKIN ANTI ISRAEL! Politisi Pro-Palestina Menang! Trump Panik? | Learning By Googling", "type": "Geopolitik", "date": "9 Nov 2026", "durStr": "18:17", "dur": 18.28, "days": 38, "views": 778627, "yt": "Mpft6VG0kSk", "tEn": "AMERICAN GEN Z INCREASINGLY ANTI-ISRAEL! Pro-Palestine Politicians Win! Trump Panics? | Learning By Googling", "tZh": "美國 Z 世代越來越反以色列！親巴勒斯坦政客勝選！川普慌了？| Learning By Googling"},
+ {"t": "Presiden RI Disadap Polisi, TNI Stand By Di Jakarta! Benarkah Ada Isu Kudeta? | Learning By Googling", "type": "Geopolitik", "date": "6 Nov 2026", "durStr": "18:46", "dur": 18.77, "days": 41, "views": 1592110, "yt": "cM8irhhKQo0", "tEn": "Indonesia's President Wiretapped by Police, the Military on Standby in Jakarta! Is There Really a Coup Plot? | Learning By Googling", "tZh": "印尼總統被警察監聽，軍隊在雅加達待命！真的有政變傳聞？| Learning By Googling"},
+ {"t": "33 NEGARA SURUH WARGANYA STOCK MAKANAN! Dunia Mau Ada Apa? Siap-siap Krisis? | Learning By Googling", "type": "Geopolitik", "date": "4 Nov 2026", "durStr": "19:17", "dur": 19.28, "days": 43, "views": 930497, "yt": "jaHfmYq3fh4", "tEn": "33 COUNTRIES TELL CITIZENS TO STOCKPILE FOOD! What's Coming for the World? Prepare for Crisis? | Learning By Googling", "tZh": "33 個國家叫國民囤糧！世界將發生什麼事？準備迎接危機？| Learning By Googling"},
+ {"t": "FILIPINA IBU KOTA BULLYING DUNIA! Sekolah Jadi Neraka! Lebih Parah Dari Korsel? | LearningByGoogling", "type": "Agama & Budaya", "date": "2 Nov 2026", "durStr": "16:10", "dur": 16.17, "days": 45, "views": 526400, "yt": "Vk5lTYY7m1M", "tEn": "THE PHILIPPINES, THE WORLD'S BULLYING CAPITAL! School Becomes Hell! Worse Than South Korea? | Learning By Googling", "tZh": "菲律賓，世界霸凌之都！學校變成地獄！比韓國更糟？| Learning By Googling"},
+ {"t": "Lawan Buzzer, Aparat, & Preman! GEN Z SERBIA MENANG PEMILU! Rezim Tumbang! | Learning By Googling", "type": "Geopolitik", "date": "30 Okt 2026", "durStr": "22:32", "dur": 22.53, "days": 48, "views": 658547, "yt": "GQNBh76_bg8", "tEn": "Against Buzzers, Security Forces & Thugs! SERBIA'S GEN Z WINS THE ELECTION! The Regime Falls! | Learning By Googling", "tZh": "對抗網軍、軍警與流氓！塞爾維亞 Z 世代贏得選舉！政權倒台！| Learning By Googling"},
+ {"t": "KENAPA INDIA - RUSIA MESRA? Gak Pernah Musuhan! China Jadi \"Orang Ketiga\"? | Learning By Googling", "type": "Geopolitik", "date": "28 Okt 2026", "durStr": "15:33", "dur": 15.55, "days": 50, "views": 488986, "yt": "8QRFLnvmhr8", "tEn": "WHY ARE INDIA AND RUSSIA SO CLOSE? Never Enemies! Is China the \"Third Wheel\"? | Learning By Googling", "tZh": "為什麼印度與俄羅斯這麼親密？從未敵對！中國是「第三者」？| Learning By Googling"},
+ {"t": "KENAPA EROPA TAKUT ISLAM? Dianggap Mau Menguasai, Padahal Populasinya Sedikit! |Learning By Googling", "type": "Agama & Budaya", "date": "26 Okt 2026", "durStr": "18:02", "dur": 18.03, "days": 52, "views": 792208, "yt": "6DZC8DNEDtI", "tEn": "WHY IS EUROPE AFRAID OF ISLAM? Seen as Wanting to Take Over, Though Its Population Is Small! | Learning By Googling", "tZh": "為什麼歐洲害怕伊斯蘭？被認為想奪權，儘管人口很少！| Learning By Googling"},
+ {"t": "Populasi Meledak, Pakistan Kesulitan Beri Makan Rakyat! Padahal Eksportir Gandum! | LearnByGoogling", "type": "Geopolitik", "date": "23 Okt 2026", "durStr": "15:43", "dur": 15.72, "days": 55, "views": 650864, "yt": "zrobldXE6W4", "tEn": "Population Exploding, Pakistan Struggles to Feed Its People! Even Though It's a Wheat Exporter! | Learning By Googling", "tZh": "人口爆炸，巴基斯坦難以餵飽人民！明明是小麥出口國！| Learning By Googling"},
+ {"t": "RAKYAT BRAZIL TENGGELAM DALAM UTANG! 84 Juta Orang Gagal Bayar! Bunga 400! | Learning By Googling", "type": "Ekonomi", "date": "21 Okt 2026", "durStr": "19:13", "dur": 19.22, "days": 57, "views": 915621, "yt": "Q6ohPp3rVyc", "tEn": "BRAZILIANS DROWNING IN DEBT! 84 Million People Defaulting! 400% Interest! | Learning By Googling", "tZh": "巴西人沉溺於債務！8,400 萬人違約！利率 400%！| Learning By Googling"},
+ {"t": "NEGARA 96% MUSLIM LARANG HIJAB DI SEKOLAH! Murid Dikeluarkan, Guru Dipecat! | Learning By Googling", "type": "Agama & Budaya", "date": "19 Okt 2026", "durStr": "20:13", "dur": 20.22, "days": 59, "views": 654077, "yt": "OAssVvEA02k", "tEn": "A 96% MUSLIM COUNTRY BANS HIJAB IN SCHOOLS! Students Expelled, Teachers Fired! | Learning By Googling", "tZh": "96% 穆斯林的國家禁止在學校戴頭巾！學生被開除，老師被解雇！| Learning By Googling"},
+ {"t": "Karhutla Makin Parah, PEJABAT ASTAGHFIRULLAH! Sawit Ditanam! Malaysia Ngamuk! | Learning By Googling", "type": "Sains & Teknologi", "date": "16 Okt 2026", "durStr": "19:11", "dur": 19.18, "days": 62, "views": 937354, "yt": "r8L7ek3bG40", "tEn": "Forest Fires Getting Worse, OFFICIALS SAY ASTAGHFIRULLAH! Palm Oil Planted! Malaysia Furious! | Learning By Googling", "tZh": "森林火災越來越嚴重，官員高喊 Astaghfirullah！種下油棕！馬來西亞震怒！| Learning By Googling"},
+ {"t": "KENAPA WARNA KULIT MANUSIA BEDA-BEDA? Padahal Moyangnya Sama! Evolusi Manusia! |Learning By Googling", "type": "Sains & Teknologi", "date": "14 Okt 2026", "durStr": "22:21", "dur": 22.35, "days": 64, "views": 455015, "yt": "dWHqD8R060k", "tEn": "WHY DO HUMANS HAVE DIFFERENT SKIN COLORS? Even Though Our Ancestors Were the Same! Human Evolution! | Learning By Googling", "tZh": "為什麼人類膚色不同？明明祖先相同！人類演化！| Learning By Googling"},
+ {"t": "AI Makin Pintar, Manusia Kehabisan Air! HABISKAN 380 LITER/DETIK! Solusinya? | Learning By Googling", "type": "Sains & Teknologi", "date": "12 Okt 2026", "durStr": "19:56", "dur": 19.93, "days": 66, "views": 1477652, "yt": "RiItBws-FNc", "tEn": "AI Getting Smarter, Humans Running Out of Water! USING 380 LITERS PER SECOND! What's the Solution? | Learning By Googling", "tZh": "AI 越來越聰明，人類快沒水了！每秒耗水 380 公升！解決方案是什麼？| Learning By Googling"},
+ {"t": "YEN JEPANG ANJLOK, KOK AS YANG PANIK? Langsung Borong Yen! Bisa Bikin Krisis? | Learning By Googling", "type": "Ekonomi", "date": "9 Okt 2026", "durStr": "19:53", "dur": 19.88, "days": 69, "views": 1318639, "yt": "aqqlb-0NBKM", "tEn": "THE JAPANESE YEN PLUNGES, WHY IS THE US THE ONE PANICKING? Snapping Up Yen Immediately! Could It Cause a Crisis? | Learning By Googling", "tZh": "日圓暴跌，為什麼慌的是美國？立刻大量買入日圓！會引發危機嗎？| Learning By Googling"},
+ {"t": "SEJARAH TERGELAP THAILAND! Mahasiswa Dibantai Negara! Tragedi Thammasat 1976! | Learning By Googling", "type": "Sejarah", "date": "7 Okt 2026", "durStr": "20:08", "dur": 20.13, "days": 71, "views": 573111, "yt": "yFAFcZLfIf0", "tEn": "THAILAND'S DARKEST HISTORY! Students Massacred by the State! The 1976 Thammasat Tragedy! | Learning By Googling", "tZh": "泰國最黑暗的歷史！學生被國家屠殺！1976 年法政大學慘案！| Learning By Googling"},
+ {"t": "Apa Yang Terjadi Di Prancis? MURID PRANCIS BAKAR SEKOLAH! Pemerintah Panik! | Learning By Googling", "type": "Agama & Budaya", "date": "5 Okt 2026", "durStr": "17:23", "dur": 17.38, "days": 73, "views": 583453, "yt": "nbatm96WJ5I", "tEn": "What Happened in France? FRENCH STUDENTS BURN THEIR SCHOOL! The Government Panics! | Learning By Googling", "tZh": "法國發生了什麼事？法國學生燒學校！政府慌了！| Learning By Googling"},
+ {"t": "BAHTERA NABI NUH DITEMUKAN? \"100% Buatan Manusia!\" Beda Dengan Di Kitab Suci? | Learning By Googling", "type": "Agama & Budaya", "date": "2 Okt 2026", "durStr": "16:38", "dur": 16.63, "days": 76, "views": 3448545, "yt": "JqwGBswwy7U", "tEn": "NOAH'S ARK FOUND? \"100% Man-Made!\" Different From the Scriptures? | Learning By Googling", "tZh": "諾亞方舟被找到了？「100% 人造！」與聖經記載不同？| Learning By Googling"},
+ {"t": "TREN POTONG KAKI Biar Tambah Tinggi Di India! Pendek = Hidup Susah? | Learning By Googling", "type": "Agama & Budaya", "date": "30 Sep 2026", "durStr": "14:43", "dur": 14.72, "days": 78, "views": 621087, "yt": "EPc4TaC9LnY", "tEn": "THE LEG-BREAKING TREND to Get Taller in India! Short = A Hard Life? | Learning By Googling", "tZh": "印度流行斷腿增高！矮 = 人生艱難？| Learning By Googling"},
+ {"t": "KENAPA SOEKARNO INGIN GANYANG MALAYSIA? Perang Rahasia Di Kalimatan! | Learning By Googling", "type": "Sejarah", "date": "28 Sep 2026", "durStr": "19:32", "dur": 19.53, "days": 80, "views": 960702, "yt": "00bO5q68IRY", "tEn": "WHY DID SOEKARNO WANT TO CRUSH MALAYSIA? A Secret War in Kalimantan! | Learning By Googling", "tZh": "為什麼蘇卡諾想粉碎馬來西亞？加里曼丹的秘密戰爭！| Learning By Googling"},
+ {"t": "INGGRIS TERANCAM BUBAR? 3 Negara Ingin Lepas! Trump Bikin Makin Runyam! | Learning By Googling", "type": "Geopolitik", "date": "25 Sep 2026", "durStr": "19:30", "dur": 19.5, "days": 83, "views": 1529541, "yt": "9UVfmrpN3wA", "tEn": "BRITAIN THREATENED WITH BREAKUP? 3 Countries Want to Leave! Trump Makes It Messier! | Learning By Googling", "tZh": "英國面臨解體威脅？3 個地區想脫離！川普讓局勢更亂！| Learning By Googling"},
+ {"t": "KENAPA KORUT JADI KAYA RAYA? Penuh Kemewahan! Padahal Disanksi Habis-habisan! | Learning By Googling", "type": "Geopolitik", "date": "23 Sep 2026", "durStr": "18:38", "dur": 18.63, "days": 85, "views": 1267464, "yt": "kc-35dtPJ1w", "tEn": "WHY IS NORTH KOREA SO RICH? Full of Luxury! Even Though It's Heavily Sanctioned! | Learning By Googling", "tZh": "為什麼北韓這麼富有？充滿奢華！明明被嚴厲制裁！| Learning By Googling"},
+ {"t": "Saudi Diserang Houthi, OPEC BUBAR? Raja Minyak Dunia Mulai Runtuh? | Learning By Googling", "type": "Geopolitik", "date": "21 Sep 2026", "durStr": "17:31", "dur": 17.52, "days": 87, "views": 1144275, "yt": "zvJXJxREnoU", "tEn": "Saudi Arabia Attacked by the Houthis, OPEC BREAKS UP? The World's Oil King Starts to Crumble? | Learning By Googling", "tZh": "沙烏地阿拉伯遭胡塞攻擊，OPEC 解散？世界石油之王開始崩塌？| Learning By Googling"},
+ {"t": "Jerman Panik! Paham OM KUMIS Kembali Berkuasa? Sayap Kanan Ekstrim Menang Pemilu! | LearnByGoogling", "type": "Geopolitik", "date": "18 Sep 2026", "durStr": "19:52", "dur": 19.87, "days": 90, "views": 1009078, "yt": "mG_F1JrMqSI", "tEn": "Germany Panics! The \"OM KUMIS\" Ideology Back in Power? The Far Right Wins the Election! | Learning By Googling", "tZh": "德國慌了！「小鬍子」思想重掌權力？極右派贏得選舉！| Learning By Googling"},
+ {"t": "AFRIKA MEMBESAR, AS MENGECIL! Kenapa Peta Dunia Berubah? AS Ngamuk Menolak! | Learning By Googling", "type": "Sains & Teknologi", "date": "16 Sep 2026", "durStr": "17:21", "dur": 17.35, "days": 92, "views": 1678813, "yt": "7wfOE3UeP_Q", "tEn": "AFRICA GROWS, THE US SHRINKS! Why Is the World Map Changing? The US Furiously Refuses! | Learning By Googling", "tZh": "非洲變大，美國變小！為什麼世界地圖在改變？美國憤怒拒絕！| Learning By Googling"},
+ {"t": "FILIPINA MAKIN KAYA, TAPI RAKYATNYA TETAP MISKIN! Dikuasai Oligarki? | Learning By Googling", "type": "Ekonomi", "date": "14 Sep 2026", "durStr": "17:48", "dur": 17.8, "days": 94, "views": 1041564, "yt": "zQcd7NNURos", "tEn": "THE PHILIPPINES GETTING RICHER, BUT ITS PEOPLE STAY POOR! Controlled by Oligarchs? | Learning By Googling", "tZh": "菲律賓越來越富，但人民依然貧窮！被寡頭控制？| Learning By Googling"},
+ {"t": "POLISI AS NGUNTIT MANTAN PAKAI KAMERA NEGARA! Didemo! Kontroversi Flock! | Learning By Googling", "type": "Sains & Teknologi", "date": "11 Sep 2026", "durStr": "16:25", "dur": 16.42, "days": 97, "views": 596333, "yt": "wGjHvBlRpLo", "tEn": "US POLICE STALK EXES USING STATE CAMERAS! Protested! The Flock Controversy! | Learning By Googling", "tZh": "美國警察用國家攝影機跟蹤前任！引發抗議！Flock 爭議！| Learning By Googling"},
+ {"t": "6 GUNUNG API ERUPSI BERSAMAAN! Apa Yang Terjadi Di Indonesia? Ring Of Fire Aktif? | LearnByGoogling", "type": "Sains & Teknologi", "date": "9 Sep 2026", "durStr": "16:10", "dur": 16.17, "days": 99, "views": 1390198, "yt": "LBT66XN0hMM", "tEn": "6 VOLCANOES ERUPT AT ONCE! What Is Happening in Indonesia? The Ring of Fire Active? | Learning By Googling", "tZh": "6 座火山同時噴發！印尼發生了什麼事？火環活躍？| Learning By Googling"},
+ {"t": "ANAK MUDA TURKI RAMAI-RAMAI \"KABUR AJA DULU\"! Negara Kehilangan TALENTA TERBAIK! |LearningByGoogling", "type": "Geopolitik", "date": "7 Sep 2026", "durStr": "15:57", "dur": 15.95, "days": 101, "views": 854637, "yt": "3E-xwimkarg", "tEn": "YOUNG TURKS FLEEING EN MASSE, \"JUST RUN AWAY FIRST\"! The Country Loses Its BEST TALENT! | Learning By Googling", "tZh": "土耳其年輕人大舉「先逃再說」！國家失去最優秀的人才！| Learning By Googling"},
+ {"t": "NEOM ARAB GAGAL TOTAL! Target 170 km, Berhenti Di 2,4 km! MBS Terlalu Ambisius? | LearningByGoogling", "type": "Ekonomi", "date": "4 Sep 2026", "durStr": "17:19", "dur": 17.32, "days": 104, "views": 1271976, "yt": "Nakk71oJLKc", "tEn": "SAUDI NEOM TOTAL FAILURE! Target 170 km, Stopped at 2.4 km! Was MBS Too Ambitious? | Learning By Googling", "tZh": "沙烏地 NEOM 徹底失敗！目標 170 公里，停在 2.4 公里！MBS 太有野心？| Learning By Googling"},
+ {"t": "INDIA TERBELAH DUA! Selatan Maju, Utara Tertinggal! Kenapa Bisa Beda Jauh? | Learning By Googling", "type": "Geopolitik", "date": "2 Sep 2026", "durStr": "18:59", "dur": 18.98, "days": 106, "views": 3028866, "yt": "W55_3EEoyJE", "tEn": "INDIA SPLIT IN TWO! The South Advanced, the North Left Behind! Why Such a Huge Gap? | Learning By Googling", "tZh": "印度一分為二！南方先進，北方落後！為什麼差距這麼大？| Learning By Googling"},
+ {"t": "BANGLADESH MAKIN KAYA, Tapi Malah Bahaya & Beresiko! Akan Melampaui India? | Learning By Googling", "type": "Ekonomi", "date": "31 Agu 2026", "durStr": "16:05", "dur": 16.08, "days": 108, "views": 2372501, "yt": "_-OlwnWwYEw", "tEn": "BANGLADESH GETTING RICHER, But Instead Dangerous & Risky! Will It Overtake India? | Learning By Googling", "tZh": "孟加拉越來越富，卻反而危險又有風險！會超越印度嗎？| Learning By Googling"},
+ {"t": "KEBAKARAN KALIMANTAN BUKAN BENCANA ALAM! Rakyat Kecil Disalahkan, Korporat? | Learning By Googling", "type": "Sains & Teknologi", "date": "28 Agu 2026", "durStr": "19:19", "dur": 19.32, "days": 111, "views": 883446, "yt": "mkZv94pwNN8", "tEn": "KALIMANTAN'S FIRES ARE NOT A NATURAL DISASTER! Ordinary People Blamed, What About Corporations? | Learning By Googling", "tZh": "加里曼丹的火災不是自然災害！小老百姓被怪罪，企業呢？| Learning By Googling"},
+ {"t": "NEGARA PALING KORUP DI DUNIA! Kaya Minyak Tapi Rakyat Sengsara! 70% Tidak Sekolah | LearnByGoogling", "type": "Geopolitik", "date": "26 Agu 2026", "durStr": "20:18", "dur": 20.3, "days": 113, "views": 783840, "yt": "yPhYZZNknCg", "tEn": "THE MOST CORRUPT COUNTRY IN THE WORLD! Rich in Oil but Its People Suffer! 70% Don't Go to School | Learning By Googling", "tZh": "世界最腐敗的國家！石油豐富但人民受苦！70% 沒上學 | Learning By Googling"},
+ {"t": "Mirisnya Slum Area Korsel! SENGAJA DISEMBUNYIKAN? Tepat Di sebelah Gangnam! | Learning By Googling", "type": "Agama & Budaya", "date": "24 Agu 2026", "durStr": "18:17", "dur": 18.28, "days": 115, "views": 1244162, "yt": "84VE9PpTQqQ", "tEn": "The Sad State of South Korea's Slums! DELIBERATELY HIDDEN? Right Next to Gangnam! | Learning By Googling", "tZh": "韓國貧民窟的悲慘！故意被隱藏？就在江南旁邊！| Learning By Googling"},
+ {"t": "Dulu Benci China, SEKARANG INGIN JADI ORANG CHINA! Trend Chinamaxxing Di AS! | Learning By Googling", "type": "Agama & Budaya", "date": "21 Agu 2026", "durStr": "15:08", "dur": 15.13, "days": 118, "views": 311430, "yt": "6r2aG1MebrY", "tEn": "Once Hated China, NOW WANT TO BECOME CHINESE! The Chinamaxxing Trend in the US! | Learning By Googling", "tZh": "以前討厭中國，現在想當中國人！美國的 Chinamaxxing 潮流！| Learning By Googling"},
+ {"t": "Raja Yang Coba MENAKLUKKAN KEMATIAN! Nyata Atau Fiksi? Kisah GILGAMESH! | Learning By Googling", "type": "Sejarah", "date": "19 Agu 2026", "durStr": "23:02", "dur": 23.03, "days": 120, "views": 564237, "yt": "2BpqCjbyO4Q", "tEn": "The King Who Tried to CONQUER DEATH! Real or Fiction? The Tale of GILGAMESH! | Learning By Googling", "tZh": "試圖征服死亡的國王！真實還是虛構？吉爾伽美什的故事！| Learning By Googling"},
+ {"t": "SAAT BANGSA KITA MEMBANTAI RIBUAN ORANG BELANDA! Sejarah kelam Masa Bersiap! | Learning By Googling", "type": "Sejarah", "date": "17 Agu 2026", "durStr": "16:55", "dur": 16.92, "days": 122, "views": 729264, "yt": "GpZPIFR0BY0", "tEn": "WHEN OUR NATION MASSACRED THOUSANDS OF DUTCH PEOPLE! The Dark History of the Bersiap Period! | Learning By Googling", "tZh": "當我們的民族屠殺數千名荷蘭人！Bersiap 時期的黑暗歷史！| Learning By Googling"},
+ {"t": "KENAPA DI THAILAND BANYAK PENEMBAKAN? 1 Hari, 3 Insiden! Senjata Mudah Didapat? | LearningByGoogling", "type": "Agama & Budaya", "date": "14 Agu 2026", "durStr": "20:11", "dur": 20.18, "days": 125, "views": 403219, "yt": "SJZrcL05luo", "tEn": "WHY ARE THERE SO MANY SHOOTINGS IN THAILAND? 1 Day, 3 Incidents! Guns Easy to Get? | Learning By Googling", "tZh": "為什麼泰國槍擊案這麼多？1 天 3 起！槍枝容易取得？| Learning By Googling"},
+ {"t": "Takut Perang Dunia III, BUNKER DI AS LARIS MANIS! Akan Jadi Kota Bawah Tanah? | Learning By Googling", "type": "Geopolitik", "date": "12 Agu 2026", "durStr": "14:26", "dur": 14.43, "days": 127, "views": 326283, "yt": "w45G9E6wKF0", "tEn": "Afraid of World War III, BUNKERS IN THE US SELL LIKE HOTCAKES! Will They Become Underground Cities? | Learning By Googling", "tZh": "害怕第三次世界大戰，美國地堡熱賣！會變成地下城市嗎？| Learning By Googling"},
+ {"t": "KECOA INDIA BIKIN MENTERI MUNDUR! Dari Hinaan Jadi Perlawanan! Pemerintah Panik! |LearningByGoogling", "type": "Geopolitik", "date": "10 Agu 2026", "durStr": "19:26", "dur": 19.43, "days": 129, "views": 303551, "yt": "HwWDA6J2uSk", "tEn": "INDIAN COCKROACHES MAKE A MINISTER RESIGN! From an Insult to Resistance! The Government Panics! | Learning By Googling", "tZh": "印度蟑螂讓部長下台！從侮辱變成反抗！政府慌了！| Learning By Googling"},
+ {"t": "MENGIMANI \"PUTRI-PUTRI ALLAH\"! Siapa Yang Disembah Orang Arab Sebelum Islam? | Learning By Googling", "type": "Agama & Budaya", "date": "7 Agu 2026", "durStr": "18:27", "dur": 18.45, "days": 132, "views": 756067, "yt": "2oQAI3v1vKU", "tEn": "BELIEVING IN \"ALLAH'S DAUGHTERS\"! Who Did Arabs Worship Before Islam? | Learning By Googling", "tZh": "信仰「安拉的女兒們」！伊斯蘭之前阿拉伯人崇拜誰？| Learning By Googling"},
+ {"t": "SPANYOL DISERBU 60 RIBU MIGRAN! Ada Israel Di Baliknya? Sampai Lumpuh Total! | Learning By Googling", "type": "Geopolitik", "date": "5 Agu 2026", "durStr": "18:39", "dur": 18.65, "days": 134, "views": 352744, "yt": "PpF5DJrDTBU", "tEn": "SPAIN INVADED BY 60 THOUSAND MIGRANTS! Is Israel Behind It? Paralyzed Completely! | Learning By Googling", "tZh": "西班牙被 6 萬移民湧入！背後有以色列？完全癱瘓！| Learning By Googling"},
+ {"t": "Pekerja Latih Robot Untuk Gantikan Mereka! KIAMAT KERJA AI DIMULAI! | Learning By Googling", "type": "Sains & Teknologi", "date": "3 Agu 2026", "durStr": "16:47", "dur": 16.78, "days": 136, "views": 264271, "yt": "t2WmNcToB3I", "tEn": "Workers Train Robots to Replace Them! THE AI JOB APOCALYPSE BEGINS! | Learning By Googling", "tZh": "工人訓練機器人取代自己！AI 工作末日開始了！| Learning By Googling"},
+ {"t": "CAKWE TERINSPIRASI DARI PENGKHIANAT TERBESAR CHINA! Patungnya Dipukuli! | LearningByGoogling", "type": "Sejarah", "date": "31 Jul 2026", "durStr": "18:50", "dur": 18.83, "days": 139, "views": 314726, "yt": "BejNijqwN1A", "tEn": "CAKWE INSPIRED BY CHINA'S GREATEST TRAITOR! His Statue Gets Beaten! | Learning By Googling", "tZh": "油條的靈感來自中國最大的叛徒！他的雕像被毆打！| Learning By Googling"},
+ {"t": "SOVIET SENGAJA BUAT UKRAINA KELAPARAN! Jutaan Tewas! Demi Ambisi Stalin! | Learning By Googling", "type": "Sejarah", "date": "29 Jul 2026", "durStr": "18:01", "dur": 18.02, "days": 141, "views": 282333, "yt": "KXaZByicHiw", "tEn": "THE SOVIETS DELIBERATELY STARVED UKRAINE! Millions Died! For Stalin's Ambition! | Learning By Googling", "tZh": "蘇聯故意讓烏克蘭挨餓！數百萬人死亡！為了史達林的野心！| Learning By Googling"},
+ {"t": "Apa Yang Terjadi Di Italia? WARGA RUSUH INCAR POLISI! Pemerintah Disorot! | Learning By Googling", "type": "Geopolitik", "date": "27 Jul 2026", "durStr": "14:13", "dur": 14.22, "days": 143, "views": 247921, "yt": "GkILGx9sLfs", "tEn": "What Happened in Italy? CITIZENS RIOT TARGETING POLICE! The Government in the Spotlight! | Learning By Googling", "tZh": "義大利發生了什麼事？民眾暴動攻擊警察！政府被關注！| Learning By Googling"},
+ {"t": "Kalah Jauh Dari China! KENAPA AMERIKA TIDAK PUNYA KERETA CEPAT? Selalu Gagal! | Learning By Googling", "type": "Sains & Teknologi", "date": "24 Jul 2026", "durStr": "16:10", "dur": 16.17, "days": 146, "views": 430672, "yt": "ErieKwPf4Xk", "tEn": "Far Behind China! WHY DOES AMERICA HAVE NO HIGH-SPEED RAIL? Always Failing! | Learning By Googling", "tZh": "遠遠落後中國！為什麼美國沒有高鐵？總是失敗！| Learning By Googling"},
+ {"t": "Kenapa ANAK METAL Adalah Orang Paling BAHAGIA? Padahal Sering Dianggap \"SAMPAH\"! |LearningByGoogling", "type": "Agama & Budaya", "date": "22 Jul 2026", "durStr": "12:43", "dur": 12.72, "days": 148, "views": 177286, "yt": "c_3dOngiERA", "tEn": "Why Are METAL KIDS the HAPPIEST People? Even Though Often Considered \"TRASH\"! | Learning By Googling", "tZh": "為什麼金屬樂迷是最快樂的人？儘管常被當成「垃圾」！| Learning By Googling"},
+ {"t": "KENAPA RUSIA BLOKIR ROBLOX? Bocil-bocil Sampai Demo! Putin Turun Tangan! | Learning By Googling", "type": "Geopolitik", "date": "17 Jul 2026", "durStr": "16:00", "dur": 16.0, "days": 153, "views": 277217, "yt": "VPdK4LPiZTA", "tEn": "WHY DID RUSSIA BLOCK ROBLOX? Kids Even Protested! Putin Stepped In! | Learning By Googling", "tZh": "為什麼俄羅斯封鎖 Roblox？小孩甚至上街抗議！普丁出手！| Learning By Googling"},
+ {"t": "10 Tahun Tersasar Melawan Monster & Dewa! APA ITU ODYSSEY? Terbukti Secara Sains? | LearnByGoogling", "type": "Sejarah", "date": "15 Jul 2026", "durStr": "31:49", "dur": 31.82, "days": 155, "views": 1501265, "yt": "7jnsE8G0-_Y", "tEn": "10 Years Lost Fighting Monsters & Gods! WHAT IS THE ODYSSEY? Proven by Science? | Learning By Googling", "tZh": "迷失 10 年與怪物和神明戰鬥！什麼是《奧德賽》？被科學證明？| Learning By Googling"},
+ {"t": "Belgia Jadi SURGA NARKOBSKY? Kartel Lebih Kuat Dari Negara! Jalanan Berbahaya! |Learning By Googling", "type": "Geopolitik", "date": "13 Jul 2026", "durStr": "14:01", "dur": 14.02, "days": 157, "views": 317762, "yt": "Tq1pp0wkhFw", "tEn": "Belgium Becomes a DRUG PARADISE? Cartels Stronger Than the State! Dangerous Streets! | Learning By Googling", "tZh": "比利時變成毒品天堂？販毒集團比國家更強！街道危險！| Learning By Googling"},
+ {"t": "Dari ANAK HARAM Jadi LEGENDA DUNIA! Seberapa Jenius Da Vinci? Misteri Mona Lisa! | LearnByGoogling", "type": "Sejarah", "date": "10 Jul 2026", "durStr": "21:12", "dur": 21.2, "days": 160, "views": 671651, "yt": "tj0zGO4ocdQ", "tEn": "From ILLEGITIMATE CHILD to WORLD LEGEND! How Genius Was Da Vinci? The Mona Lisa Mystery! | Learning By Googling", "tZh": "從私生子到世界傳奇！達文西有多天才？蒙娜麗莎之謎！| Learning By Googling"},
+ {"t": "KENAPA TURIS ASING ENGGAN KE FILIPINA? Padahal ASEAN Lagi Kebanjiran Turis! | Learning By Googling", "type": "Ekonomi", "date": "8 Jul 2026", "durStr": "18:40", "dur": 18.67, "days": 162, "views": 1309679, "yt": "pSmQkMHYa3I", "tEn": "WHY ARE FOREIGN TOURISTS RELUCTANT TO VISIT THE PHILIPPINES? Even Though ASEAN Is Flooded with Tourists! | Learning By Googling", "tZh": "為什麼外國遊客不願去菲律賓？明明東協遊客爆滿！| Learning By Googling"},
+ {"t": "ISLAM & KRISTEN DIBURU! Ormas Brutal Kesayangan Rezim India! Bajrang Dal! | Learning By Googling", "type": "Agama & Budaya", "date": "6 Jul 2026", "durStr": "18:43", "dur": 18.72, "days": 164, "views": 568793, "yt": "zzJsAe5kGGM", "tEn": "ISLAM & CHRISTIANITY HUNTED! The Indian Regime's Beloved Brutal Mass Organization! Bajrang Dal! | Learning By Googling", "tZh": "伊斯蘭與基督教被獵殺！印度政權寵愛的殘暴組織！Bajrang Dal！| Learning By Googling"},
+ {"t": "KUATNYA PROPAGANDA LGBT! Didukung Dana Elite Global! Padahal Dulu Diburu! | Learning By Googling", "type": "Agama & Budaya", "date": "3 Jul 2026", "durStr": "21:08", "dur": 21.13, "days": 167, "views": 405191, "yt": "lPOWv8ImiRE", "tEn": "THE POWER OF LGBT PROPAGANDA! Backed by Global Elite Funds! Even Though Once Hunted! | Learning By Googling", "tZh": "LGBT 宣傳的力量！有全球精英資金支持！儘管以前被獵殺！| Learning By Googling"},
+ {"t": "Anak Muda China Mulai Boikot Bayar Pensiun? Dana Pensiun Terancam Habis Di 2035! |LearningByGoogling", "type": "Ekonomi", "date": "1 Jul 2026", "durStr": "19:30", "dur": 19.5, "days": 169, "views": 308718, "yt": "MFh_v2w57R0", "tEn": "Young Chinese Start Boycotting Pension Payments? Pension Funds Threatened to Run Out in 2035! | Learning By Googling", "tZh": "中國年輕人開始抵制繳養老金？養老基金恐在 2035 年耗盡！| Learning By Googling"},
+ {"t": "Jalan Meleleh, 1000 Lebih Tewas! EROPA SETENGAH MENDIDIH! Terpanas Dalam Sejarah! | LearnByGoogling", "type": "Sains & Teknologi", "date": "29 Jun 2026", "durStr": "17:15", "dur": 17.25, "days": 171, "views": 1584790, "yt": "k01rspMQXQI", "tEn": "Roads Melting, Over 1000 Dead! EUROPE HALF BOILING! Hottest in History! | Learning By Googling", "tZh": "道路融化，1000 多人死亡！歐洲半沸騰！史上最熱！| Learning By Googling"},
+ {"t": "AGAMA PENYIHIR YANG MENJADI TREND! Dulu Diburu, Sekarang Viral Di Tiktok! | Learning By Googling", "type": "Agama & Budaya", "date": "26 Jun 2026", "durStr": "16:45", "dur": 16.75, "days": 174, "views": 387958, "yt": "cbmgr4OFchI", "tEn": "THE WITCH RELIGION THAT BECAME A TREND! Once Hunted, Now Viral on TikTok! | Learning By Googling", "tZh": "成為潮流的女巫宗教！以前被獵殺，現在在 TikTok 爆紅！| Learning By Googling"},
+ {"t": "BERSIH-BERSIH FANS JEPANG PENCITRAAN? Dipuji Dunia, Dibantah Warganya Sendiri! | LearningByGoogling", "type": "Agama & Budaya", "date": "24 Jun 2026", "durStr": "16:50", "dur": 16.83, "days": 176, "views": 334359, "yt": "5lxWwSfNq5c", "tEn": "JAPANESE FANS CLEANING UP IS IMAGE-BUILDING? Praised by the World, Denied by Their Own Citizens! | Learning By Googling", "tZh": "日本球迷清理垃圾是作秀？被世界稱讚，被自己國民否認！| Learning By Googling"},
+ {"t": "Iran \"MENANG\" Di Negosiasi Damai? AS - Israel Retak, Saling Sindir! | Learning By Googling", "type": "Geopolitik", "date": "22 Jun 2026", "durStr": "20:26", "dur": 20.43, "days": 178, "views": 508371, "yt": "vbXZSOiQQ7M", "tEn": "Iran \"WINS\" in Peace Negotiations? US-Israel Rift, Trading Jabs! | Learning By Googling", "tZh": "伊朗在和平談判中「獲勝」？美國與以色列決裂，互相嘲諷！| Learning By Googling"},
+ {"t": "PEMBANTAIAN MUSLIM THAILAND SELATAN! 85 Tewas, Pelaku Bebas! Tragedi Tak Bai! | Learning By Googling", "type": "Sejarah", "date": "19 Jun 2026", "durStr": "18:47", "dur": 18.78, "days": 181, "views": 329535, "yt": "t1mr7Ggow0o", "tEn": "MASSACRE OF SOUTHERN THAI MUSLIMS! 85 Dead, Perpetrators Free! The Tak Bai Tragedy! | Learning By Googling", "tZh": "泰國南部穆斯林大屠殺！85 人死亡，兇手自由！Tak Bai 慘案！| Learning By Googling"},
+ {"t": "AS GERAM! China-Brazil Makin Mesra! Pintu Masuk Kuasai Amerika Selatan? | Learning By Googling", "type": "Geopolitik", "date": "17 Jun 2026", "durStr": "15:17", "dur": 15.28, "days": 183, "views": 208238, "yt": "mVqvDhYZWPI", "tEn": "THE US FURIOUS! China-Brazil Getting Closer! A Gateway to Control South America? | Learning By Googling", "tZh": "美國震怒！中國與巴西越來越親密！控制南美洲的入口？| Learning By Googling"},
+ {"t": "Siapa Yang Diuntungkan Dari Proyek Menyelamatkan Bumi? Waspada Greenwashing! | Learning By Googling", "type": "Sains & Teknologi", "date": "15 Jun 2026", "durStr": "19:43", "dur": 19.72, "days": 185, "views": 226058, "yt": "Y45CvNsG5J8", "tEn": "Who Profits From Projects to Save the Earth? Beware of Greenwashing! | Learning By Googling", "tZh": "誰從拯救地球的專案中獲利？小心漂綠！| Learning By Googling"},
+ {"t": "KENAPA MEDIA INTERNASIONAL MENGKRITIK INDONESIA? Rupiah Jeblok, Investor Kabur! | LearningByGoogling", "type": "Ekonomi", "date": "12 Jun 2026", "durStr": "19:15", "dur": 19.25, "days": 188, "views": 727285, "yt": "Df_Kq-uw75o", "tEn": "WHY IS INTERNATIONAL MEDIA CRITICIZING INDONESIA? Rupiah Plunging, Investors Fleeing! | Learning By Googling", "tZh": "為什麼國際媒體批評印尼？印尼盾暴跌，投資者逃離！| Learning By Googling"},
+ {"t": "PIALA DUNIA 2026 GAGAL SEBELUM DIMULAI? FIFA Dituduh Rakus! Semua Mengeluh! | Learning By Googling", "type": "Ekonomi", "date": "10 Jun 2026", "durStr": "21:56", "dur": 21.93, "days": 190, "views": 922440, "yt": "PqlIkGYwdec", "tEn": "THE 2026 WORLD CUP FAILING BEFORE IT STARTS? FIFA Accused of Greed! Everyone Complaining! | Learning By Googling", "tZh": "2026 世界盃還沒開始就失敗？FIFA 被指貪婪！大家都在抱怨！| Learning By Googling"},
+ {"t": "Israel Mulai Jajah Lebanon! TRUMP NGAMUK! “Semua Orang Udah Benci Lu!” | Learning By Googling", "type": "Geopolitik", "date": "8 Jun 2026", "durStr": "20:23", "dur": 20.38, "days": 192, "views": 410854, "yt": "xbB2Vhoh32M", "tEn": "Israel Starts Colonizing Lebanon! TRUMP FURIOUS! \"Everyone Already Hates You!\" | Learning By Googling", "tZh": "以色列開始殖民黎巴嫩！川普震怒！「大家都已經討厭你了！」| Learning By Googling"},
+ {"t": "SISI GELAP SINGAPORE! Negara Kaya, Rakyat Tidak Bahagia! Masa Depannya Suram? | Learning By Googling", "type": "Geopolitik", "date": "5 Jun 2026", "durStr": "15:07", "dur": 15.12, "days": 195, "views": 1167676, "yt": "HzajCFB--Q4", "tEn": "SINGAPORE'S DARK SIDE! A Rich Country, Unhappy People! Its Future Bleak? | Learning By Googling", "tZh": "新加坡的黑暗面！富裕的國家，不快樂的人民！未來黯淡？| Learning By Googling"},
+ {"t": "DOSA TERBESAR INDONESIA? Ketika Aksi Damai Dibantai Aparat! Tragedi Santa Cruz |Learning By Googling", "type": "Sejarah", "date": "3 Jun 2026", "durStr": "19:21", "dur": 19.35, "days": 197, "views": 442045, "yt": "Ps_ZmExkMKo", "tEn": "INDONESIA'S GREATEST SIN? When a Peaceful Protest Was Massacred by Security Forces! The Santa Cruz Tragedy | Learning By Googling", "tZh": "印尼最大的罪？當和平抗議被軍警屠殺！Santa Cruz 慘案 | Learning By Googling"},
+ {"t": "LANSIA CHINA RAMAI CARI JODOH! Jadi Bisnis Miliaran & TV Show! Apa Yang Dicari? | LearningByGoogling", "type": "Agama & Budaya", "date": "1 Jun 2026", "durStr": "16:45", "dur": 16.75, "days": 199, "views": 164680, "yt": "ge_P3SmVN1A", "tEn": "ELDERLY CHINESE FLOCKING TO FIND PARTNERS! Becomes a Billion-Rupiah Business & TV Show! What Are They Looking For? | Learning By Googling", "tZh": "中國老人爭相找伴侶！變成數十億的生意與電視節目！他們在找什麼？| Learning By Googling"},
+ {"t": "EBOLA TEROR AFRIKA! Ratusan tewas, Rumah Sakit Dibakar Massa! Mengancam Dunia? |Learning By Googling", "type": "Sains & Teknologi", "date": "29 Mei 2026", "durStr": "18:17", "dur": 18.28, "days": 202, "views": 310446, "yt": "3ouXB1WEG3Y", "tEn": "EBOLA TERRORIZES AFRICA! Hundreds Dead, Hospitals Burned by Mobs! Threatening the World? | Learning By Googling", "tZh": "伊波拉恐嚇非洲！數百人死亡，醫院被暴民燒毀！威脅世界？| Learning By Googling"},
+ {"t": "Sejarah Rupiah: Kenapa Nilainya Selalu Turun? KATA BUZZER STRATEGI PEMERINTAH! |Learning By Googling", "type": "Ekonomi", "date": "27 Mei 2026", "durStr": "21:33", "dur": 21.55, "days": 204, "views": 762659, "yt": "nF0McI5sqBA", "tEn": "History of the Rupiah: Why Does Its Value Always Fall? BUZZERS SAY IT'S THE GOVERNMENT'S STRATEGY! | Learning By Googling", "tZh": "印尼盾的歷史：為什麼幣值總是下跌？網軍說這是政府的策略！| Learning By Googling"},
+ {"t": "SEBERAPA PARAH KORUPSI DI INDONESIA? Kita Semua Korupsi! Jujur = Tersingkir? | Learning By Googling", "type": "Geopolitik", "date": "25 Mei 2026", "durStr": "21:42", "dur": 21.7, "days": 206, "views": 575315, "yt": "Pxf7jC9Pae0", "tEn": "HOW BAD IS CORRUPTION IN INDONESIA? We Are All Corrupt! Honest = Cast Out? | Learning By Googling", "tZh": "印尼的腐敗有多嚴重？我們全都腐敗！誠實 = 被排擠？| Learning By Googling"},
+ {"t": "Kenapa KFC Kuasai China? Padahal Banyak SKANDAL! Gerainya Paling Banyak Di Dunia! | LearnByGoogling", "type": "Ekonomi", "date": "22 Mei 2026", "durStr": "15:09", "dur": 15.15, "days": 209, "views": 372932, "yt": "zh8PVEwe_Rk", "tEn": "Why Does KFC Dominate China? Even Though There Are Many SCANDALS! The Most Outlets in the World! | Learning By Googling", "tZh": "為什麼肯德基稱霸中國？明明醜聞很多！門市數量世界第一！| Learning By Googling"},
+ {"t": "Gimana GULA MEMPERPARAH PENJAJAHAN? Jutaan Diperbudak Demi Nafsu Bangsawan! | Learning By Googling", "type": "Sejarah", "date": "20 Mei 2026", "durStr": "17:57", "dur": 17.95, "days": 211, "views": 261031, "yt": "zTTKcOZ0Fl0", "tEn": "How Did SUGAR WORSEN COLONIZATION? Millions Enslaved for Nobles' Desires! | Learning By Googling", "tZh": "糖如何加劇殖民？數百萬人為了貴族的慾望被奴役！| Learning By Googling"},
+ {"t": "BAHAYA DOMINASI SAMSUNG Di Korsel! Mereka Runtuh, Negara Hancur! Banyak Nepotisme? | LearnByGoogling", "type": "Ekonomi", "date": "18 Mei 2026", "durStr": "16:25", "dur": 16.42, "days": 213, "views": 573008, "yt": "_L1QT3u8KqY", "tEn": "THE DANGER OF SAMSUNG'S DOMINATION in South Korea! If They Collapse, the Country Is Destroyed! Lots of Nepotism? | Learning By Googling", "tZh": "三星在韓國稱霸的危險！他們倒下，國家就毀滅！很多裙帶關係？| Learning By Googling"},
+ {"t": "George Soros \"DALANG ASING\" Demo Dunia? Penyebab 2 Krisis Ekonomi Besar! | Learning By Googling", "type": "Ekonomi", "date": "15 Mei 2026", "durStr": "22:38", "dur": 22.63, "days": 216, "views": 329776, "yt": "ljmRCUpdK7U", "tEn": "George Soros the \"FOREIGN MASTERMIND\" Behind World Protests? Cause of 2 Great Economic Crises! | Learning By Googling", "tZh": "喬治·索羅斯是世界抗議背後的「外國主謀」？兩次大經濟危機的原因！| Learning By Googling"},
+ {"t": "Banyak Penampakan? KOTA HANTU SISA TSUNAMI JEPANG! Benar Arwah Atau Trauma? | Learning By Googling", "type": "Agama & Budaya", "date": "13 Mei 2026", "durStr": "20:49", "dur": 20.82, "days": 218, "views": 829109, "yt": "05qLwgunvZ0", "tEn": "Many Sightings? JAPAN'S TSUNAMI GHOST TOWNS! Real Spirits or Trauma? | Learning By Googling", "tZh": "很多目擊事件？日本海嘯遺留的鬼城！是真幽靈還是創傷？| Learning By Googling"},
+ {"t": "WABAH HANTAVIRUS INCAR DUNIA? Kapal Pesiar Di-lockdown! Korban Berjatuhan! | Learning By Googling", "type": "Sains & Teknologi", "date": "11 Mei 2026", "durStr": "16:09", "dur": 16.15, "days": 220, "views": 454142, "yt": "jzJNE6FjSmg", "tEn": "HANTAVIRUS PLAGUE TARGETING THE WORLD? Cruise Ship Locked Down! Victims Falling! | Learning By Googling", "tZh": "漢他病毒瘟疫瞄準世界？郵輪被封鎖！受害者倒下！| Learning By Googling"},
+ {"t": "SIAPA FIRAUN YANG DITENGGELAMKAN NABI MUSA? Kenapa Jasadnya Masih Utuh? | Learning By Googling", "type": "Sejarah", "date": "8 Mei 2026", "durStr": "19:26", "dur": 19.43, "days": 223, "views": 999008, "yt": "GLYZB_bOa_A", "tEn": "WHICH PHARAOH WAS DROWNED BY PROPHET MUSA? Why Is His Body Still Intact? | Learning By Googling", "tZh": "被先知穆薩淹死的是哪位法老？為什麼他的遺體還完整？| Learning By Googling"},
+ {"t": "Kenapa GEN Z LEBIH PRO CHINA? AS Kalah Pengaruh, Demokrasi Mulai Ditolak! | Learning By Googling", "type": "Geopolitik", "date": "6 Mei 2026", "durStr": "15:52", "dur": 15.87, "days": 225, "views": 334889, "yt": "kBE11_KNOqs", "tEn": "Why Is GEN Z MORE PRO-CHINA? The US Losing Influence, Democracy Starting to Be Rejected! | Learning By Googling", "tZh": "為什麼 Z 世代更親中國？美國失去影響力，民主開始被拒絕！| Learning By Googling"},
+ {"t": "HOLLYWOOD MULAI KOLAPS? Bioskop Sepi, Studio Produksi Kosong! AI Ambil Alih? | Learning By Googling", "type": "Ekonomi", "date": "4 Mei 2026", "durStr": "15:32", "dur": 15.53, "days": 227, "views": 448969, "yt": "QLzGDV1Wubs", "tEn": "HOLLYWOOD STARTING TO COLLAPSE? Empty Cinemas, Empty Production Studios! AI Taking Over? | Learning By Googling", "tZh": "好萊塢開始崩塌？電影院空蕩，製片廠空蕩！AI 接管？| Learning By Googling"},
+ {"t": "BELASAN ILMUWAN AS HILANG & TEWAS! Pembungkaman Atau Kebetulan? China Juga! | Learning By Googling", "type": "Sains & Teknologi", "date": "1 Mei 2026", "durStr": "16:56", "dur": 16.93, "days": 230, "views": 261068, "yt": "PjSP9ZmILJk", "tEn": "DOZENS OF US SCIENTISTS MISSING & DEAD! Silencing or Coincidence? China Too! | Learning By Googling", "tZh": "十多名美國科學家失蹤與死亡！滅口還是巧合？中國也是！| Learning By Googling"},
+ {"t": "MONSTER PEMAKAN MANUSIA DARI ARAB! Ada Hubungannya Sama Islam? Asal-Usul GHOUL! | LearningByGoogling", "type": "Agama & Budaya", "date": "29 Apr 2026", "durStr": "15:08", "dur": 15.13, "days": 232, "views": 481145, "yt": "iB2vecOYt8s", "tEn": "THE MAN-EATING MONSTER FROM ARABIA! Related to Islam? The Origins of the GHOUL! | Learning By Googling", "tZh": "來自阿拉伯的食人怪物！與伊斯蘭有關？食屍鬼的起源！| Learning By Googling"},
+ {"t": "CARA CHINA HANTAM BALIK TRUMP! Strategi DIAM Bikin Tarif AS Jadi Bumerang! | Learning By Googling", "type": "Geopolitik", "date": "27 Apr 2026", "durStr": "17:21", "dur": 17.35, "days": 234, "views": 714496, "yt": "Qp0gcMdLVpc", "tEn": "HOW CHINA STRIKES BACK AT TRUMP! The SILENT Strategy Makes US Tariffs Backfire! | Learning By Googling", "tZh": "中國如何反擊川普！沉默策略讓美國關稅反噬！| Learning By Googling"},
+ {"t": "Kenapa SPANYOL BERANI LAWAN ISRAEL? Padahal Sekutu NATO! Bikin Trump Geram! | Learning By Googling", "type": "Geopolitik", "date": "24 Apr 2026", "durStr": "17:58", "dur": 17.97, "days": 237, "views": 881169, "yt": "9fAJHG3DuKw", "tEn": "Why Does SPAIN DARE TO OPPOSE ISRAEL? Even Though a NATO Ally! Making Trump Furious! | Learning By Googling", "tZh": "為什麼西班牙敢反對以色列？明明是北約盟友！讓川普震怒！| Learning By Googling"},
+ {"t": "Perbudakan Modern Di Portugal! Jadi Budak Atau Mati! Demi Dapat Paspor Uni Eropa? | LearningGoogling", "type": "Geopolitik", "date": "22 Apr 2026", "durStr": "14:26", "dur": 14.43, "days": 239, "views": 270205, "yt": "F6nAaLUufbI", "tEn": "Modern Slavery in Portugal! Become a Slave or Die! For an EU Passport? | Learning By Googling", "tZh": "葡萄牙的現代奴隸制！當奴隸或死！為了歐盟護照？| Learning By Googling"},
+ {"t": "CHINA SUKSES TAPI KEBABLASAN! Makam Mobil Listrik Makin Banyak! Bubble Pecah? | Learning By Googling", "type": "Ekonomi", "date": "20 Apr 2026", "durStr": "17:32", "dur": 17.53, "days": 241, "views": 700563, "yt": "5LboHumh7W4", "tEn": "CHINA SUCCEEDS BUT GOES TOO FAR! Electric Car Graveyards Multiplying! Bubble Bursting? | Learning By Googling", "tZh": "中國成功但做過頭了！電動車墳場越來越多！泡沫破裂？| Learning By Googling"},
+ {"t": "Dari KULI Jadi ELITE GLOBAL! Siapa Sebenarnya FREEMASON? Eksis Di Indonesia! | Learning By Googling", "type": "Sejarah", "date": "17 Apr 2026", "durStr": "19:30", "dur": 19.5, "days": 244, "views": 632931, "yt": "pHfw4CgsCO4", "tEn": "From LABORER to GLOBAL ELITE! Who Really Are the FREEMASONS? They Exist in Indonesia! | Learning By Googling", "tZh": "從苦力到全球精英！共濟會到底是誰？他們存在於印尼！| Learning By Googling"},
+ {"t": "Begal Sadis India PENYEMBAH DEWI KEMATIAN! Beraksi Selama 6 Abad! Thuggee! | Learning By Googling", "type": "Sejarah", "date": "15 Apr 2026", "durStr": "14:47", "dur": 14.78, "days": 246, "views": 414926, "yt": "FJFfGXY1-cI", "tEn": "India's Sadistic Bandits WORSHIP THE GODDESS OF DEATH! Operating for 6 Centuries! Thuggee! | Learning By Googling", "tZh": "印度殘暴的強盜崇拜死亡女神！活動了 6 個世紀！Thuggee！| Learning By Googling"},
+ {"t": "Kenapa BISNIS SCAM Makin Parah Di Asia Tenggara? SALAH CHINA Tapi Gak Sengaja! |Learning By Googling", "type": "Ekonomi", "date": "13 Apr 2026", "durStr": "19:17", "dur": 19.28, "days": 248, "views": 510844, "yt": "9BXbxcIjJac", "tEn": "Why Is the SCAM BUSINESS Getting Worse in Southeast Asia? CHINA'S FAULT But Unintentional! | Learning By Googling", "tZh": "為什麼東南亞的詐騙生意越來越嚴重？是中國的錯但不是故意的！| Learning By Googling"},
+ {"t": "MYANMAR SUDAH SEPARAH GAZA! Hal Buruk Tentang Rohingya Adalah PROPAGANDA? | Learning By Talking", "type": "Geopolitik", "date": "10 Apr 2026", "durStr": "1:11:23", "dur": 71.38, "days": 251, "views": 203793, "yt": "0wui-LUm8CM", "tEn": "MYANMAR IS ALREADY AS BAD AS GAZA! Bad Things About the Rohingya Are PROPAGANDA? | Learning By Talking", "tZh": "緬甸已經和加薩一樣糟！關於羅興亞人的壞話是宣傳？| Learning By Talking"},
+ {"t": "ELITE GLOBAL YANG HILANG DI PAPUA! Benar Dimakan Suku Lokal? Michael Rockefeller! | LearningGoogling", "type": "Sejarah", "date": "8 Apr 2026", "durStr": "19:48", "dur": 19.8, "days": 253, "views": 406282, "yt": "wDpiwT28S5c", "tEn": "THE GLOBAL ELITE WHO VANISHED IN PAPUA! Really Eaten by a Local Tribe? Michael Rockefeller! | Learning By Googling", "tZh": "在巴布亞消失的全球精英！真的被當地部落吃掉？Michael Rockefeller！| Learning By Googling"},
+ {"t": "Kenapa INGGRIS & ARGENTINA BERPERANG? Jadi Isu Sensitif! Perang Falkland! | Learning By Googling", "type": "Sejarah", "date": "6 Apr 2026", "durStr": "15:45", "dur": 15.75, "days": 255, "views": 315294, "yt": "YpMmobwpZKU", "tEn": "Why Did BRITAIN & ARGENTINA GO TO WAR? Became a Sensitive Issue! The Falklands War! | Learning By Googling", "tZh": "為什麼英國與阿根廷開戰？變成敏感議題！福克蘭戰爭！| Learning By Googling"},
+ {"t": "Kenapa THAILAND MAKIN TERTINGGAL? Dari Raksasa Jadi Orang Sakit Asia! Salah Siapa? | LearnByGoogling", "type": "Ekonomi", "date": "3 Apr 2026", "durStr": "17:29", "dur": 17.48, "days": 258, "views": 934035, "yt": "noKVFJf-zw0", "tEn": "Why Is THAILAND FALLING FURTHER BEHIND? From Giant to the Sick Man of Asia! Whose Fault? | Learning By Googling", "tZh": "為什麼泰國越來越落後？從巨人變成亞洲病夫！是誰的錯？| Learning By Googling"},
+ {"t": "Kenapa Orang INDIA TEROBSESI KULIT PUTIH? Ribuan Tahun Kulit Hitam Didiskriminasi! | LearnByGoogling", "type": "Agama & Budaya", "date": "1 Apr 2026", "durStr": "18:24", "dur": 18.4, "days": 260, "views": 1366194, "yt": "1pKWyG95k_I", "tEn": "Why Are INDIANS OBSESSED WITH WHITE SKIN? Thousands of Years of Dark Skin Discriminated Against! | Learning By Googling", "tZh": "為什麼印度人迷戀白皮膚？數千年來黑皮膚被歧視！| Learning By Googling"},
+ {"t": "Ribuan Orang \"MENGUAP\" Di Jepang! Hilang Secara Legal! Polisi Diam! JOHATSU | Learning By Googling", "type": "Agama & Budaya", "date": "30 Mar 2026", "durStr": "14:26", "dur": 14.43, "days": 262, "views": 388046, "yt": "tnWkYPjRcJ4", "tEn": "Thousands of People \"EVAPORATE\" in Japan! Legally Disappearing! Police Silent! JOHATSU | Learning By Googling", "tZh": "數千人在日本「蒸發」！合法消失！警察沉默！蒸發（Johatsu）| Learning By Googling"},
+ {"t": "996 CHINA : Kerja 72 Jam Sampai Kolaps, AS Malah Mau Tiru! Dianggap Berkah? | Learning By Googling", "type": "Ekonomi", "date": "27 Mar 2026", "durStr": "14:49", "dur": 14.82, "days": 265, "views": 351281, "yt": "ceqxMiydjlE", "tEn": "CHINA'S 996: Working 72 Hours Until Collapse, the US Wants to Copy It! Considered a Blessing? | Learning By Googling", "tZh": "中國 996：工作 72 小時直到崩潰，美國反而想效仿！被視為祝福？| Learning By Googling"},
+ {"t": "Kenapa Vietnam = NEW SINGAPORE? Investor Mengalir, Padahal Dulu MISKIN PARAH! | Learning By Googling", "type": "Ekonomi", "date": "25 Mar 2026", "durStr": "15:36", "dur": 15.6, "days": 267, "views": 433504, "yt": "jKXyW1FVV88", "tEn": "Why Is Vietnam = the NEW SINGAPORE? Investors Flowing In, Even Though Once EXTREMELY POOR! | Learning By Googling", "tZh": "為什麼越南 = 新新加坡？投資者湧入，明明以前極度貧窮！| Learning By Googling"},
+ {"t": "Kenapa YUNANI KUNO Runtuh? Padahal Isinya Filsuf Dan Pejuang! Terlalu Ego? | Learning By Googling", "type": "Sejarah", "date": "23 Mar 2026", "durStr": "18:11", "dur": 18.18, "days": 269, "views": 1048870, "yt": "szO5gOHvaHk", "tEn": "Why Did ANCIENT GREECE Collapse? Even Though Full of Philosophers and Warriors! Too Much Ego? | Learning By Googling", "tZh": "為什麼古希臘崩潰？明明充滿哲學家與戰士！太自我？| Learning By Googling"},
+ {"t": "Pakistan SATU-SATUNYA Negara Muslim Pemilik SENJATA NUKLIR! Kenapa Dibiarkan? | Learning By Googling", "type": "Geopolitik", "date": "20 Mar 2026", "durStr": "18:44", "dur": 18.73, "days": 272, "views": 593240, "yt": "QajTPG_hGVY", "tEn": "Pakistan, the ONLY Muslim Country with NUCLEAR WEAPONS! Why Is It Allowed? | Learning By Googling", "tZh": "巴基斯坦，唯一擁有核武器的穆斯林國家！為什麼被允許？| Learning By Googling"},
+ {"t": "Dari PELIHARAAN DAJJAL Sampai BURAQ! Hewan Mitologi Islam! Nyata? | LearningByFasting ft Felix Siauw", "type": "Agama & Budaya", "date": "18 Mar 2026", "durStr": "1:00:41", "dur": 60.68, "days": 274, "views": 2044298, "yt": "BXPcGo-VbTE", "tEn": "From DAJJAL'S PET to BURAQ! Islamic Mythological Animals! Real? | Learning By Fasting ft Felix Siauw", "tZh": "從 Dajjal 的寵物到 Buraq！伊斯蘭神話動物！是真的嗎？| Learning By Fasting ft Felix Siauw"},
+ {"t": "ISLAM Berpengaruh Besar Pada PENDIRI AS? Kagumi Quran! Masuk Lewat Budak? | Learning By Googling", "type": "Sejarah", "date": "16 Mar 2026", "durStr": "18:52", "dur": 18.87, "days": 276, "views": 319391, "yt": "uPEAVSHPT1E", "tEn": "ISLAM Greatly Influenced the FOUNDERS OF THE US? Admired the Quran! Entered Through Slaves? | Learning By Googling", "tZh": "伊斯蘭對美國開國元勳影響很大？敬佩古蘭經！經由奴隸傳入？| Learning By Googling"},
+ {"t": "CARA PROF JIANG MEMPREDIKSI MASA DEPAN! Skill Atau Kebetulan? PREDICTIVE HISTORY! | LearnByGoogling", "type": "Sejarah", "date": "13 Mar 2026", "durStr": "16:14", "dur": 16.23, "days": 279, "views": 909801, "yt": "0634gcnH-EA", "tEn": "HOW PROFESSOR JIANG PREDICTS THE FUTURE! Skill or Coincidence? PREDICTIVE HISTORY! | Learning By Googling", "tZh": "姜教授如何預測未來！技能還是巧合？預測歷史學！| Learning By Googling"},
+ {"t": "MALAIKAT YANG PUNYA 2400 SAYAP! 4 Kali Lipat Sayap Jibril! Tugasnya? | LearnByFasting ft Felix Siauw", "type": "Agama & Budaya", "date": "11 Mar 2026", "durStr": "39:51", "dur": 39.85, "days": 281, "views": 1259279, "yt": "ugFdPDciMA8", "tEn": "THE ANGEL WITH 2400 WINGS! 4 Times Gabriel's Wings! What's Its Task? | Learning By Fasting ft Felix Siauw", "tZh": "擁有 2400 隻翅膀的天使！是吉卜利勒翅膀的 4 倍！它的任務是什麼？| Learning By Fasting ft Felix Siauw"},
+ {"t": "Ekonomi Jepang Di TITIK KRITIS? Kebijakan PM Nyeleneh, Bom Utang Mulai Aktif! | Learning By Googling", "type": "Ekonomi", "date": "9 Mar 2026", "durStr": "19:50", "dur": 19.83, "days": 283, "views": 1149115, "yt": "0KLd9UEhih4", "tEn": "Japan's Economy at a CRITICAL POINT? The PM's Weird Policies, the Debt Bomb Starting to Activate! | Learning By Googling", "tZh": "日本經濟處於臨界點？首相的怪異政策，債務炸彈開始啟動！| Learning By Googling"},
+ {"t": "IRAN vs ISRAEL, TIMUR TENGAH MELEDAK! Gimana Nasib Dunia? Kiamat Makin Dekat? | Learning By Googling", "type": "Geopolitik", "date": "6 Mar 2026", "durStr": "21:47", "dur": 21.78, "days": 286, "views": 863445, "yt": "9p8FhImzH7I", "tEn": "IRAN vs ISRAEL, THE MIDDLE EAST EXPLODES! What Will Happen to the World? The Apocalypse Getting Closer? | Learning By Googling", "tZh": "伊朗 vs 以色列，中東爆炸！世界將如何？末日越來越近？| Learning By Googling"},
+ {"t": "124.000 NABI Dalam Islam! BEGINI SILSILAHNYA! Apa Mukjizatnya? | Learning By Fasting ft Felix Siauw", "type": "Agama & Budaya", "date": "4 Mar 2026", "durStr": "1:02:03", "dur": 62.05, "days": 288, "views": 2638415, "yt": "6DZO5iwxuRw", "tEn": "124,000 PROPHETS in Islam! HERE IS THEIR LINEAGE! What Were Their Miracles? | Learning By Fasting ft Felix Siauw", "tZh": "伊斯蘭中有 124,000 位先知！這是他們的世系！他們的奇蹟是什麼？| Learning By Fasting ft Felix Siauw"},
+ {"t": "Apa Yang Terjadi Di Mexico? BOS KARTEL TEWAS KARENA WANITA, Negara Chaos! | Learning By Googling", "type": "Geopolitik", "date": "2 Mar 2026", "durStr": "16:17", "dur": 16.28, "days": 290, "views": 546217, "yt": "znnqpzLNYPI", "tEn": "What Happened in Mexico? A CARTEL BOSS DIED BECAUSE OF A WOMAN, the Country in Chaos! | Learning By Googling", "tZh": "墨西哥發生了什麼事？販毒集團老大因女人而死，國家陷入混亂！| Learning By Googling"},
+ {"t": "TUGAS INDONESIA DI BOARD OF PEACE! Ada Kantor Penghubung Palestina?  Agenda? | Learning By Googling", "type": "Geopolitik", "date": "27 Feb 2026", "durStr": "19:09", "dur": 19.15, "days": 293, "views": 401873, "yt": "EQ-urSo2bcU", "tEn": "INDONESIA'S TASK IN THE BOARD OF PEACE! Is There a Palestinian Liaison Office? What's the Agenda? | Learning By Googling", "tZh": "印尼在和平委員會的任務！有巴勒斯坦聯絡處嗎？議程是什麼？| Learning By Googling"},
+ {"t": "BUKTI KIAMAT SUDAH DEKAT! Makhluk Aneh Muncul, Tobat Ditolak! | Learning By Fasting ft Felix Siauw", "type": "Agama & Budaya", "date": "25 Feb 2026", "durStr": "43:41", "dur": 43.68, "days": 295, "views": 2881990, "yt": "aSBGBLdAcKc", "tEn": "PROOF THE APOCALYPSE IS NEAR! Strange Creatures Appearing, Repentance Rejected! | Learning By Fasting ft Felix Siauw", "tZh": "末日將近的證據！奇怪生物出現，悔改被拒絕！| Learning By Fasting ft Felix Siauw"},
+ {"t": "KORUT OTW DIPIMPIN BOCIL 13 TAHUN? Siapa Itu Kim Ju-Ae? Disayang Kim Jong-Un! | Learning By Googling", "type": "Geopolitik", "date": "23 Feb 2026", "durStr": "14:48", "dur": 14.8, "days": 297, "views": 377907, "yt": "3CVmUqhxUB0", "tEn": "NORTH KOREA ABOUT TO BE LED BY A 13-YEAR-OLD KID? Who Is Kim Ju-Ae? Loved by Kim Jong-Un! | Learning By Googling", "tZh": "北韓即將由 13 歲小孩領導？金主愛是誰？被金正恩疼愛！| Learning By Googling"},
+ {"t": "K-Netz Hina ASEAN, Padahal Negaranya HUTANG BUDI! Dibantu Total Ketika Terpuruk! |LearningByGoogling", "type": "Agama & Budaya", "date": "20 Feb 2026", "durStr": "13:42", "dur": 13.7, "days": 300, "views": 407927, "yt": "5EiPnCjNLds", "tEn": "K-Netz Insult ASEAN, Even Though Their Country OWES A DEBT OF GRATITUDE! Helped Totally When It Collapsed! | Learning By Googling", "tZh": "韓國網民侮辱東協，明明他們的國家欠下恩情！崩潰時被全力幫助！| Learning By Googling"},
+ {"t": "DAJJAL & YAJUJ MAJUJ SIAP BERAKSI! Sudah Ada Di Dunia! Nasib Kita? |LearningByFasting ft Felix Siauw", "type": "Agama & Budaya", "date": "18 Feb 2026", "durStr": "1:08:37", "dur": 68.62, "days": 302, "views": 4889828, "yt": "i8d3P_QF_gg", "tEn": "DAJJAL & YAJUJ MAJUJ READY TO ACT! Already in the World! What Will Happen to Us? | Learning By Fasting ft Felix Siauw", "tZh": "Dajjal 與 Yajuj Majuj 準備行動！已經在世界上了！我們會怎樣？| Learning By Fasting ft Felix Siauw"},
+ {"t": "Keadaan Geografis Thailand Ciptakan Banyak Masalah! Dari Pemberontak Sampai Kudeta! |LearnByGoogling", "type": "Geopolitik", "date": "16 Feb 2026", "durStr": "16:52", "dur": 16.87, "days": 304, "views": 357325, "yt": "_GExJAyJxuA", "tEn": "Thailand's Geography Creates Many Problems! From Rebels to Coups! | Learning By Googling", "tZh": "泰國的地理造成許多問題！從叛軍到政變！| Learning By Googling"},
+ {"t": "Kosmonot Soviet Yang DITINGGAL Di Luar Angkasa! Masalah Uang? Sergei Krikalev! |Learning By Googling", "type": "Sejarah", "date": "13 Feb 2026", "durStr": "19:09", "dur": 19.15, "days": 307, "views": 446751, "yt": "TB7VUhTMjf4", "tEn": "The Soviet Cosmonaut ABANDONED in Outer Space! A Money Problem? Sergei Krikalev! | Learning By Googling", "tZh": "被遺棄在外太空的蘇聯太空人！錢的問題？Sergei Krikalev！| Learning By Googling"},
+ {"t": "Kenapa KONGO MISKIN EKSTREM? Padahal Punya Segalanya! Cuma 45% Yang Lulus SD! | Learning By Googling", "type": "Geopolitik", "date": "11 Feb 2026", "durStr": "21:09", "dur": 21.15, "days": 309, "views": 368070, "yt": "NYKPK4w3Gx8", "tEn": "Why Is CONGO EXTREMELY POOR? Even Though It Has Everything! Only 45% Graduate Elementary School! | Learning By Googling", "tZh": "為什麼剛果極度貧窮？明明擁有一切！只有 45% 小學畢業！| Learning By Googling"},
+ {"t": "Negara Yang Berdiri Berkat TIPU-TIPU! Bagaimana Asal-Usul Negara Jerman? | Learning By Googling", "type": "Sejarah", "date": "9 Feb 2026", "durStr": "22:34", "dur": 22.57, "days": 311, "views": 1004005, "yt": "8s88ZBxxJAk", "tEn": "The Country Founded Thanks to TRICKS! How Did the German State Originate? | Learning By Googling", "tZh": "靠騙局建立的國家！德國的起源如何？| Learning By Googling"},
+ {"t": "Apa Itu EPSTEIN FILES? Ungkap LINGKARAN GELAP Elite Dunia! Publik Tak Berdaya? | LearningByGoogling", "type": "Geopolitik", "date": "6 Feb 2026", "durStr": "19:58", "dur": 19.97, "days": 314, "views": 1388592, "yt": "Z3UI0fxMgzg", "tEn": "What Are the EPSTEIN FILES? Revealing the DARK CIRCLE of World Elites! The Public Powerless? | Learning By Googling", "tZh": "什麼是艾普斯坦檔案？揭露世界精英的黑暗圈子！公眾無能為力？| Learning By Googling"},
+ {"t": "NGERINYA KIAMAT AI! Manusia Dianggap Penghalang! Berapa Persen Kemungkinannya? |Learning By Googling", "type": "Sains & Teknologi", "date": "4 Feb 2026", "durStr": "15:04", "dur": 15.07, "days": 316, "views": 373382, "yt": "noDzwSedyRQ", "tEn": "THE HORROR OF THE AI APOCALYPSE! Humans Considered an Obstacle! What's the Probability? | Learning By Googling", "tZh": "AI 末日的恐怖！人類被視為障礙！機率是多少？| Learning By Googling"},
+ {"t": "JAKARTA AKAN TENGGELAM? Gubernur Siap Dikritik! Masih Ibu Kota Gak Sih? | Learning By Talking", "type": "Sains & Teknologi", "date": "2 Feb 2026", "durStr": "41:41", "dur": 41.68, "days": 318, "views": 148712, "yt": "BPVdb2no4l4", "tEn": "WILL JAKARTA SINK? The Governor Ready to Be Criticized! Is It Still the Capital? | Learning By Talking", "tZh": "雅加達會沉沒嗎？省長準備好被批評！它還是首都嗎？| Learning By Talking"},
+ {"t": "Pekerjaan Paling Berbahaya Di Dunia! Kenapa? Penambang \"EMAS IBLIS\" Gunung Ijen! |LearningByGoogling", "type": "Agama & Budaya", "date": "30 Jan 2026", "durStr": "15:07", "dur": 15.12, "days": 321, "views": 297822, "yt": "MzAFewgKsXs", "tEn": "The Most Dangerous Job in the World! Why? \"DEVIL'S GOLD\" Miners of Mount Ijen! | Learning By Googling", "tZh": "世界上最危險的工作！為什麼？伊真火山的「魔鬼黃金」礦工！| Learning By Googling"},
+ {"t": "Busan Diambang Punah! Padahal Kota Terbesar Kedua! ASIA TENGGARA JADI KUNCI! | Learning By Googling", "type": "Geopolitik", "date": "28 Jan 2026", "durStr": "13:16", "dur": 13.27, "days": 323, "views": 488212, "yt": "Vdrp2QmOy6Q", "tEn": "Busan on the Brink of Extinction! Even Though the Second Largest City! SOUTHEAST ASIA IS THE KEY! | Learning By Googling", "tZh": "釜山瀕臨滅絕！明明是第二大城市！東南亞是關鍵！| Learning By Googling"},
+ {"t": "Ada Apa Di KERATON SOLO? 2 Raja Berebut Tahta! Pernah Didamaikan JOKOWI! | Learning By Googling", "type": "Sejarah", "date": "26 Jan 2026", "durStr": "14:53", "dur": 14.88, "days": 325, "views": 708302, "yt": "_VFdYPmENt4", "tEn": "What's Happening at SOLO PALACE? 2 Kings Fighting for the Throne! Once Reconciled by JOKOWI! | Learning By Googling", "tZh": "梭羅王宮發生了什麼事？2 位國王爭奪王位！曾被佐科威調解！| Learning By Googling"},
+ {"t": "100 TAHUN DIHINA, Sekarang Menuju Superpower! Kisah Gila Kebangkitan China! | Learning By Googling", "type": "Sejarah", "date": "23 Jan 2026", "durStr": "17:47", "dur": 17.78, "days": 328, "views": 412288, "yt": "xbUSobDStvg", "tEn": "100 YEARS INSULTED, Now Heading to Superpower! The Crazy Story of China's Rise! | Learning By Googling", "tZh": "被侮辱 100 年，現在邁向超級大國！中國崛起的瘋狂故事！| Learning By Googling"},
+ {"t": "Bagaimana MESIR KUNO RUNTUH? Gara-gara Kucing? Berakhir Di Cleopatra! | Learning By Googling", "type": "Sejarah", "date": "21 Jan 2026", "durStr": "21:13", "dur": 21.22, "days": 330, "views": 807375, "yt": "EbaEOaFnZCs", "tEn": "How Did ANCIENT EGYPT COLLAPSE? Because of Cats? Ending with Cleopatra! | Learning By Googling", "tZh": "古埃及如何崩潰？因為貓？以克麗奧佩特拉告終！| Learning By Googling"},
+ {"t": "APA AGAMA ASLI INDONESIA? Sudah Hilang Atau Masih Ada? Membuat Alam Terjaga! | Learning By Googling", "type": "Agama & Budaya", "date": "19 Jan 2026", "durStr": "17:51", "dur": 17.85, "days": 332, "views": 901231, "yt": "bfWAjQXOpF4", "tEn": "WHAT WAS INDONESIA'S ORIGINAL RELIGION? Gone or Still Around? Keeping Nature Preserved! | Learning By Googling", "tZh": "印尼原本的宗教是什麼？消失了還是還在？讓自然得以保存！| Learning By Googling"},
+ {"t": "APA YANG TERJADI DI IRAN? Ekonomi Kolaps! Jalanan Mencekam! Siapa Dalangnya? | Learning By Googling", "type": "Geopolitik", "date": "16 Jan 2026", "durStr": "18:41", "dur": 18.68, "days": 335, "views": 1011631, "yt": "-LrcTykSUe0", "tEn": "WHAT HAPPENED IN IRAN? Economy Collapsing! Terrifying Streets! Who's Behind It? | Learning By Googling", "tZh": "伊朗發生了什麼事？經濟崩潰！街道恐怖！幕後黑手是誰？| Learning By Googling"},
+ {"t": "BARCELONA INGIN PISAH DARI SPANYOL? Orang Catalan Merasa Dijajah Negara Sendiri! |LearningByGoogling", "type": "Geopolitik", "date": "14 Jan 2026", "durStr": "17:54", "dur": 17.9, "days": 337, "views": 680732, "yt": "KhXj-cn-qBA", "tEn": "BARCELONA WANTS TO SEPARATE FROM SPAIN? Catalans Feel Colonized by Their Own Country! | Learning By Googling", "tZh": "巴塞隆納想脫離西班牙？加泰隆尼亞人覺得被自己的國家殖民！| Learning By Googling"},
+ {"t": "Apa Itu ICE? Aparat Brutal PEMBURU WARGA AS! Disayang Trump, Dibenci Penduduk! | LearningByGoogling", "type": "Geopolitik", "date": "12 Jan 2026", "durStr": "17:15", "dur": 17.25, "days": 339, "views": 464661, "yt": "l98AbMnM_7Y", "tEn": "What Is ICE? The Brutal Force HUNTING US CITIZENS! Loved by Trump, Hated by Residents! | Learning By Googling", "tZh": "什麼是 ICE？獵捕美國公民的殘暴部隊！被川普疼愛，被居民討厭！| Learning By Googling"},
+ {"t": "AS Tangkap Presiden Venezuela! MINYAK DISITA TRUMP! Dunia Diam? | Learning By Googling", "type": "Geopolitik", "date": "9 Jan 2026", "durStr": "21:29", "dur": 21.48, "days": 342, "views": 694013, "yt": "3_KB_LHaEQA", "tEn": "The US Arrests Venezuela's President! OIL SEIZED BY TRUMP! The World Silent? | Learning By Googling", "tZh": "美國逮捕委內瑞拉總統！石油被川普沒收！世界沉默？| Learning By Googling"},
+ {"t": "Ketika Bumi Dilanda MUSIM HUJAN 2 JUTA TAHUN! Carnian Pluvial Event! Gerbang Dino? | LearnByGoogling", "type": "Sains & Teknologi", "date": "7 Jan 2026", "durStr": "14:53", "dur": 14.88, "days": 344, "views": 391485, "yt": "ifl1zK_Hx2o", "tEn": "When Earth Was Hit by a 2-MILLION-YEAR RAINY SEASON! The Carnian Pluvial Event! Gateway for Dinosaurs? | Learning By Googling", "tZh": "當地球遭遇 200 萬年的雨季！卡尼期洪積事件！恐龍的門戶？| Learning By Googling"},
+ {"t": "Ditolak Amerika, Diakui Israel! SOMALILAND! Ada AGENDA GELAP Di Baliknya? | Learning By Googling", "type": "Geopolitik", "date": "5 Jan 2026", "durStr": "18:18", "dur": 18.3, "days": 346, "views": 364695, "yt": "wdjZz38GVjY", "tEn": "Rejected by America, Recognized by Israel! SOMALILAND! Is There a DARK AGENDA Behind It? | Learning By Googling", "tZh": "被美國拒絕，被以色列承認！索馬利蘭！背後有黑暗議程嗎？| Learning By Googling"},
+ {"t": "PRANK KIAMAT TERBESAR! Ribuan Datangi Bahtera \"Nabi\"! Kok Bisa Percaya EBO NOAH? |LearningByGoogling", "type": "Agama & Budaya", "date": "2 Jan 2026", "durStr": "15:46", "dur": 15.77, "days": 349, "views": 526942, "yt": "OznM-dCgU2k", "tEn": "THE BIGGEST APOCALYPSE PRANK! Thousands Visit a \"Prophet's\" Ark! How Could They Believe EBO NOAH? | Learning By Googling", "tZh": "最大的末日惡作劇！數千人參觀「先知」的方舟！怎麼會相信 EBO NOAH？| Learning By Googling"},
+ {"t": "Bagaimana Kehidupan Setelah Dino Punah? Binatang Kecil Selamat! Mamalia Bangkit? |LearningByGoogling", "type": "Sains & Teknologi", "date": "31 Des 2025", "durStr": "15:24", "dur": 15.4, "days": 351, "views": 413856, "yt": "P64VDN3C2lA", "tEn": "How Was Life After the Dinosaurs Went Extinct? Small Animals Survived! Mammals Rising? | Learning By Googling", "tZh": "恐龍滅絕後的生活如何？小動物存活下來！哺乳類崛起？| Learning By Googling"},
+ {"t": "AGENCY RESIGN Makin Populer Di Jepang! Kenapa Pegawai Jepang Susah Buat Resign? | LearningByGoogling", "type": "Ekonomi", "date": "29 Des 2025", "durStr": "15:08", "dur": 15.13, "days": 353, "views": 314058, "yt": "SJSx_8duDVk", "tEn": "RESIGNATION AGENCIES Getting Popular in Japan! Why Is It Hard for Japanese Employees to Resign? | Learning By Googling", "tZh": "辭職代理在日本越來越流行！為什麼日本員工很難辭職？| Learning By Googling"},
+ {"t": "MANUSIA IKAN DUNIA NYATA! Bukti Adanya Evolusi? Hidupnya Kini Tertindas! | Learning By Googling", "type": "Sains & Teknologi", "date": "26 Des 2025", "durStr": "15:27", "dur": 15.45, "days": 356, "views": 208361, "yt": "QniKSYK8zqA", "tEn": "REAL-LIFE FISH HUMANS! Proof of Evolution? Their Lives Now Oppressed! | Learning By Googling", "tZh": "現實生活中的魚人！演化的證據？他們的生活如今被壓迫！| Learning By Googling"},
+ {"t": "Rasisme TERBURUK di Amerika! Orang China Dilarang Masuk, Dibantai Massal! | Learning By Googling", "type": "Sejarah", "date": "24 Des 2025", "durStr": "18:11", "dur": 18.18, "days": 358, "views": 284007, "yt": "932tiq22Zz8", "tEn": "The WORST Racism in America! Chinese People Banned from Entering, Massacred! | Learning By Googling", "tZh": "美國最嚴重的種族主義！中國人被禁止入境，被大屠殺！| Learning By Googling"},
+ {"t": "Fakta Penembakan Pantai Bondi Australia! Polisi Kecolongan! Pahlawan Dapat Uang! |LearningByGoogling", "type": "Geopolitik", "date": "22 Des 2025", "durStr": "18:05", "dur": 18.08, "days": 360, "views": 367601, "yt": "gTRI-qC7ilI", "tEn": "Facts of the Bondi Beach Shooting in Australia! Police Caught Off Guard! The Hero Got Money! | Learning By Googling", "tZh": "澳洲邦迪海灘槍擊案的事實！警察措手不及！英雄拿到錢！| Learning By Googling"},
+ {"t": "Usaha Amerika Latin Menghapus Warga Kulit Hitam! Sampai Jadi Program Pemerintah! |LearningByGoogling", "type": "Sejarah", "date": "19 Des 2025", "durStr": "21:26", "dur": 21.43, "days": 363, "views": 463939, "yt": "JGi4VgKoJ0M", "tEn": "Latin America's Effort to Erase Black Citizens! Even Became a Government Program! | Learning By Googling", "tZh": "拉丁美洲抹除黑人公民的努力！甚至變成政府計畫！| Learning By Googling"},
+ {"t": "ADA PINJOL OPLAS! Kenapa Warga China Makin Candu Operasi Plastik? Ngaruh Ke Gaji? | LearnByGoogling", "type": "Ekonomi", "date": "17 Des 2025", "durStr": "15:06", "dur": 15.1, "days": 365, "views": 609601, "yt": "8L-og0QocOI", "tEn": "THERE ARE PLASTIC SURGERY LOANS! Why Are Chinese Citizens Increasingly Addicted to Plastic Surgery? Does It Affect Salary? | Learning By Googling", "tZh": "有整形貸款！為什麼中國人越來越沉迷整形？會影響薪水嗎？| Learning By Googling"},
+ {"t": "Kenapa Thailand - Kamboja Saling Serang Lagi? Sarang Judol Hancur! DPR Bubar! | Learning By Googling", "type": "Geopolitik", "date": "15 Des 2025", "durStr": "21:08", "dur": 21.13, "days": 367, "views": 637941, "yt": "wTu182KYruE", "tEn": "Why Are Thailand and Cambodia Attacking Each Other Again? Online Gambling Dens Destroyed! Parliament Dissolved! | Learning By Googling", "tZh": "為什麼泰國與柬埔寨又互相攻擊？網路賭博窩點被摧毀！國會解散！| Learning By Googling"},
+ {"t": "Apa Yang Terjadi Di Tanzania? Diktator Wanita BANTAI WARGANYA SENDIRI! Ditutupi! | LearniByGoogling", "type": "Geopolitik", "date": "12 Des 2025", "durStr": "14:23", "dur": 14.38, "days": 370, "views": 332271, "yt": "UFLVQnjtnPk", "tEn": "What Happened in Tanzania? A Female Dictator MASSACRED HER OWN CITIZENS! Covered Up! | Learning By Googling", "tZh": "坦尚尼亞發生了什麼事？女獨裁者屠殺自己的國民！被掩蓋！| Learning By Googling"},
+ {"t": "Apa Itu SUNDALAND? Indonesia Pernah Jadi Daratan Raksasa! Madura Jadi Kunci? | Learning By Googling", "type": "Sains & Teknologi", "date": "10 Des 2025", "durStr": "14:00", "dur": 14.0, "days": 372, "views": 692216, "yt": "WdTTAq33-UY", "tEn": "What Is SUNDALAND? Indonesia Was Once a Giant Landmass! Madura Is the Key! | Learning By Googling", "tZh": "什麼是巽他古陸？印尼曾經是巨大的陸地！馬都拉是關鍵！| Learning By Googling"},
+ {"t": "Kenapa US DOLLAR Jadi Mata Uang Global? 2025 TITIK TERLEMAH! Biang Krisis! | Learning By Googling", "type": "Ekonomi", "date": "8 Des 2025", "durStr": "20:17", "dur": 20.28, "days": 374, "views": 416617, "yt": "1IfLqhP2uNY", "tEn": "Why Did the US DOLLAR Become the Global Currency? 2025 ITS WEAKEST POINT! The Source of Crisis! | Learning By Googling", "tZh": "為什麼美元成為全球貨幣？2025 年是它最弱的時刻！危機的源頭！| Learning By Googling"},
+ {"t": "Kenapa Banjir Sumatera Belum Jadi BENCANA NASIONAL? Ratusan Tewas! Negara Ngeles? | LearningGoogling", "type": "Sains & Teknologi", "date": "5 Des 2025", "durStr": "18:47", "dur": 18.78, "days": 377, "views": 759168, "yt": "MXuB_HfRGRs", "tEn": "Why Hasn't the Sumatra Flood Become a NATIONAL DISASTER? Hundreds Dead! The State Making Excuses? | Learning By Googling", "tZh": "為什麼蘇門答臘洪水還沒成為國家災難？數百人死亡！國家在找藉口？| Learning By Googling"},
+ {"t": "Kenapa Ada 9 JUTA RUMAH KOSONG Di Jepang? GRATIS! Kita Bisa Beli? Fenomena Akiya! | LearnByGoogling", "type": "Ekonomi", "date": "3 Des 2025", "durStr": "15:33", "dur": 15.55, "days": 379, "views": 336090, "yt": "3wTFjoSkcxU", "tEn": "Why Are There 9 MILLION EMPTY HOUSES in Japan? FREE! Can We Buy One? The Akiya Phenomenon! | Learning By Googling", "tZh": "為什麼日本有 900 萬間空屋？免費！我們能買嗎？空屋（Akiya）現象！| Learning By Googling"},
+ {"t": "JEPANG vs CHINA MAKIN PANAS! Rudal Stand By! Konser Artis Di-stop! Bakal Perang? |LearningByGoogling", "type": "Geopolitik", "date": "1 Des 2025", "durStr": "17:41", "dur": 17.68, "days": 381, "views": 411864, "yt": "J5pWbNDE3a0", "tEn": "JAPAN vs CHINA HEATING UP! Missiles on Standby! Artist Concerts Stopped! Will There Be War? | Learning By Googling", "tZh": "日本 vs 中國升溫！飛彈待命！藝人演唱會被叫停！會開戰嗎？| Learning By Googling"},
+ {"t": "WISATA BERBURU MANUSIA Untuk Orang Kaya! Baru Terungkap? Sarajevo Safari! | Learning By Googling", "type": "Sejarah", "date": "28 Nov 2025", "durStr": "17:01", "dur": 17.02, "days": 384, "views": 522621, "yt": "zLK91glY6S4", "tEn": "HUMAN-HUNTING TOURISM for the Rich! Just Revealed? The Sarajevo Safari! | Learning By Googling", "tZh": "為富人提供的獵人旅遊！剛被揭露？塞拉耶佛狩獵！| Learning By Googling"},
+ {"t": "Penghasil Uang Terbesar Di Dunia! Apa itu ARAMCO? Bukti AS-Arab Mesra? | Learning By Googling", "type": "Ekonomi", "date": "26 Nov 2025", "durStr": "14:21", "dur": 14.35, "days": 386, "views": 266944, "yt": "f20lX9iz_28", "tEn": "The World's Biggest Money Maker! What Is ARAMCO? Proof the US and Arabs Are Close? | Learning By Googling", "tZh": "世界最大的賺錢機器！什麼是 ARAMCO？美國與阿拉伯親密的證據？| Learning By Googling"},
+ {"t": "Terror Bird! Burung Terseram Puncak Rantai Makanan! Sezaman Dengan Manusia? | Learning By Googling", "type": "Sains & Teknologi", "date": "24 Nov 2025", "durStr": "15:22", "dur": 15.37, "days": 388, "views": 335818, "yt": "_stZHNnITrI", "tEn": "Terror Bird! The Scariest Bird at the Top of the Food Chain! Contemporary with Humans? | Learning By Googling", "tZh": "恐鳥！食物鏈頂端最可怕的鳥！與人類同時代？| Learning By Googling"},
+ {"t": "Perang Soviet-Afghanistan! TERORNYA TERASA SAMPAI SEKARANG! Menang Tapi Kalah? |Learning By Googling", "type": "Sejarah", "date": "21 Nov 2025", "durStr": "21:40", "dur": 21.67, "days": 391, "views": 404474, "yt": "iKgRtHiX8NU", "tEn": "The Soviet-Afghan War! ITS TERROR STILL FELT TODAY! Won but Lost? | Learning By Googling", "tZh": "蘇聯－阿富汗戰爭！它的恐怖至今仍感受得到！贏了卻輸了？| Learning By Googling"},
+ {"t": "OM DED BUZZER BUKAN? Kenapa Kita Beli Senjata Dari China? | ft. Deddy Corbuzier & Felix Siauw", "type": "Geopolitik", "date": "19 Nov 2025", "durStr": "43:14", "dur": 43.23, "days": 393, "views": 609913, "yt": "HIcUp-6Ma2I", "tEn": "IS UNCLE DED A BUZZER? Why Do We Buy Weapons from China? | ft. Deddy Corbuzier & Felix Siauw", "tZh": "Ded 叔叔是網軍嗎？為什麼我們向中國買武器？| ft. Deddy Corbuzier & Felix Siauw"},
+ {"t": "PESAN MISTERIUS Di Ledakan SMAN 72 Jakarta! Apa Itu AGARTHA? Korban Konspirasi? | LearningByGoogling", "type": "Agama & Budaya", "date": "17 Nov 2025", "durStr": "15:13", "dur": 15.22, "days": 395, "views": 509823, "yt": "I_YmyC7bv0k", "tEn": "A MYSTERIOUS MESSAGE in the SMAN 72 Jakarta Explosion! What Is AGARTHA? A Conspiracy Victim? | Learning By Googling", "tZh": "雅加達 SMAN 72 爆炸案中的神秘訊息！什麼是 AGARTHA？陰謀的受害者？| Learning By Googling"},
+ {"t": "SOSMED MENGHAPUS ADAB! Agamis Doyan Menghujat? | LearningByTalking ft. Deddy Corbuzier & Felix Siauw", "type": "Agama & Budaya", "date": "14 Nov 2025", "durStr": "1:01:02", "dur": 61.03, "days": 398, "views": 1246462, "yt": "DPLQlxzfRxw", "tEn": "SOCIAL MEDIA ERASES MANNERS! Religious People Love to Curse? | Learning By Talking ft. Deddy Corbuzier & Felix Siauw", "tZh": "社群媒體抹除禮貌！宗教人士愛辱罵？| Learning By Talking ft. Deddy Corbuzier & Felix Siauw"},
+ {"t": "TRUMP NGAMUK! Walikota New York Imigran Muslim! Benar KOMUNIS? Zohran Mamdani | Learning By Googling", "type": "Geopolitik", "date": "12 Nov 2025", "durStr": "19:19", "dur": 19.32, "days": 400, "views": 497085, "yt": "wGcjnZEdjV0", "tEn": "TRUMP FURIOUS! New York's Mayor a Muslim Immigrant! Really a COMMUNIST? Zohran Mamdani | Learning By Googling", "tZh": "川普震怒！紐約市長是穆斯林移民！真的是共產主義者？Zohran Mamdani | Learning By Googling"},
+ {"t": "2040 PAKISTAN KEHABISAN AIR? Sumber Air Melimpah, Warga Kehausan! Apa Penyebabnya? | LearnByGoogling", "type": "Sains & Teknologi", "date": "10 Nov 2025", "durStr": "16:39", "dur": 16.65, "days": 402, "views": 356811, "yt": "u_dZNXJUOZc", "tEn": "2040 PAKISTAN RUNS OUT OF WATER? Abundant Water Sources, Citizens Thirsty! What's the Cause? | Learning By Googling", "tZh": "2040 年巴基斯坦缺水？水源豐富，國民口渴！原因是什麼？| Learning By Googling"},
+ {"t": "Apa Yang Terjadi Di Brazil? KARTEL DIBERANTAS, Warga & Dunia Malah Marah Besar! | LearningByGoogling", "type": "Geopolitik", "date": "7 Nov 2025", "durStr": "14:26", "dur": 14.43, "days": 405, "views": 430502, "yt": "C7mPgPW7d6M", "tEn": "What Happened in Brazil? CARTELS CRACKED DOWN ON, Citizens & the World Instead Furious! | Learning By Googling", "tZh": "巴西發生了什麼事？販毒集團被打擊，國民與世界反而震怒！| Learning By Googling"},
+ {"t": "Kenapa HP Lipat Banyak Diproduksi Lagi? IPHONE MENYUSUL? Siap Jadi Masa Depan! | LearningByGoogling", "type": "Sains & Teknologi", "date": "5 Nov 2025", "durStr": "14:16", "dur": 14.27, "days": 407, "views": 271253, "yt": "Jf8L9U-9drs", "tEn": "Why Are Foldable Phones Being Produced a Lot Again? IPHONE FOLLOWING? Ready to Be the Future! | Learning By Googling", "tZh": "為什麼摺疊手機又大量生產？iPhone 跟進？準備成為未來！| Learning By Googling"},
+ {"t": "Apa Yang Terjadi Di Sudan? RAKYAT DIHABISI ORMAS! Ada Andil Uni Emirat Arab? | Learning By Googling", "type": "Geopolitik", "date": "3 Nov 2025", "durStr": "18:00", "dur": 18.0, "days": 409, "views": 798487, "yt": "zR5f_kTLg6M", "tEn": "What Happened in Sudan? THE PEOPLE WIPED OUT BY MASS ORGANIZATIONS! Is the UAE Involved? | Learning By Googling", "tZh": "蘇丹發生了什麼事？人民被群眾組織消滅！阿聯有參與嗎？| Learning By Googling"},
+ {"t": "Kenapa DRAMA CHINA Booming? Nonton Tidak Perlu Kinerja Otak! Kuasai Penonton AS! |LearningByGoogling", "type": "Agama & Budaya", "date": "31 Okt 2025", "durStr": "15:29", "dur": 15.48, "days": 412, "views": 685867, "yt": "pOtIRmRYAFM", "tEn": "Why Are CHINESE DRAMAS Booming? Watching Them Needs No Brainpower! Conquering US Audiences! | Learning By Googling", "tZh": "為什麼中國短劇爆紅？看它們不需要動腦！征服美國觀眾！| Learning By Googling"},
+ {"t": "Kenapa WORK LIFE BALANCE SANGAT SULIT Di Asia? Kerja Keras Jadi Masalah! | Learning By Googling", "type": "Ekonomi", "date": "29 Okt 2025", "durStr": "15:01", "dur": 15.02, "days": 414, "views": 312323, "yt": "4vIQgHCEpa8", "tEn": "Why Is WORK-LIFE BALANCE SO HARD in Asia? Hard Work Becomes a Problem! | Learning By Googling", "tZh": "為什麼亞洲的工作與生活平衡這麼難？努力工作變成問題！| Learning By Googling"},
+ {"t": "Dianggap BENCANA TERPARAH CHINA! Apa Itu Revolusi Budaya? Jutaan Tewas Sia-sia! | LearningByGoogling", "type": "Sejarah", "date": "27 Okt 2025", "durStr": "20:13", "dur": 20.22, "days": 416, "views": 370042, "yt": "pOiuHX-s3f4", "tEn": "Considered CHINA'S WORST DISASTER! What Was the Cultural Revolution? Millions Died in Vain! | Learning By Googling", "tZh": "被視為中國最嚴重的災難！什麼是文化大革命？數百萬人白白死亡！| Learning By Googling"},
+ {"t": "SINGAPURA = NEGARA DIKTATOR PALING SUKSES DI DUNIA! Kaya Raya Tanpa Kebebasan? | LearningByGoogling", "type": "Geopolitik", "date": "24 Okt 2025", "durStr": "25:24", "dur": 25.4, "days": 419, "views": 315001, "yt": "w2citIyj5d8", "tEn": "SINGAPORE = THE MOST SUCCESSFUL DICTATOR COUNTRY IN THE WORLD! Filthy Rich Without Freedom? | Learning By Googling", "tZh": "新加坡 = 世界上最成功的獨裁國家！沒有自由卻富得流油？| Learning By Googling"},
+ {"t": "Darimana ASAL BAHASA INDONESIA? Kenapa Dipilih Jadi Bahasa Pemersatu? Ditentang! |LearningByGoogling", "type": "Sejarah", "date": "22 Okt 2025", "durStr": "14:47", "dur": 14.78, "days": 421, "views": 1105087, "yt": "NWhkYZAksT0", "tEn": "Where Did the INDONESIAN LANGUAGE Come From? Why Chosen as the Unifying Language? Opposed! | Learning By Googling", "tZh": "印尼語從哪裡來？為什麼被選為統一語言？遭到反對！| Learning By Googling"},
+ {"t": "Kereta Cepat = JEBAKAN HUTANG CHINA? Cara China Kuasai Jalur Kereta Cepat Dunia! | Learn By Googling", "type": "Ekonomi", "date": "20 Okt 2025", "durStr": "18:54", "dur": 18.9, "days": 423, "views": 394259, "yt": "AZVEmFbuXKk", "tEn": "High-Speed Rail = CHINA'S DEBT TRAP? How China Controls the World's High-Speed Rail Lines! | Learning By Googling", "tZh": "高鐵 = 中國的債務陷阱？中國如何控制世界的高鐵線路！| Learning By Googling"},
+ {"t": "LONDON HIDUP DARI UANG HARAM? Ibu Kota Cuci Uang Dunia! Didukung Pemerintah? | Learning By Googling", "type": "Ekonomi", "date": "17 Okt 2025", "durStr": "17:15", "dur": 17.25, "days": 426, "views": 392555, "yt": "AIKcGgD2JxQ", "tEn": "LONDON LIVES OFF DIRTY MONEY? The World's Money-Laundering Capital! Supported by the Government? | Learning By Googling", "tZh": "倫敦靠黑錢生存？世界洗錢之都！有政府支持？| Learning By Googling"},
+ {"t": "Kenapa Budaya Tip Di AS Makin Tak Terkontrol? Serasa Dipalak! Mulai Banyak Penolakan! |LearnGoogling", "type": "Agama & Budaya", "date": "15 Okt 2025", "durStr": "17:51", "dur": 17.85, "days": 428, "views": 521021, "yt": "QQzk2wbMSSs", "tEn": "Why Is the Tipping Culture in the US Increasingly Out of Control? Feels Like Extortion! Growing Rejection! | Learning By Googling", "tZh": "為什麼美國的小費文化越來越失控？感覺像勒索！越來越多人拒絕！| Learning By Googling"},
+ {"t": "UMAT KRISTEN NIGERIA DIBANTAI? Puluhan Ribu Korban Jiwa! Fakta Atau Propaganda? | LearningByGoogling", "type": "Agama & Budaya", "date": "13 Okt 2025", "durStr": "19:01", "dur": 19.02, "days": 430, "views": 313607, "yt": "tIvt7FE7Qns", "tEn": "NIGERIAN CHRISTIANS MASSACRED? Tens of Thousands of Victims! Fact or Propaganda? | Learning By Googling", "tZh": "奈及利亞基督徒被屠殺？數萬名受害者！事實還是宣傳？| Learning By Googling"},
+ {"t": "KUATNYA NENEK MOYANG PALESTINA! Hancurkan Dominasi Zaman Perunggu! Sea People! |Learning By Googling", "type": "Sejarah", "date": "10 Okt 2025", "durStr": "17:24", "dur": 17.4, "days": 433, "views": 274846, "yt": "LItfm9ymKDE", "tEn": "THE STRENGTH OF PALESTINE'S ANCESTORS! Destroying Bronze Age Dominance! The Sea Peoples! | Learning By Googling", "tZh": "巴勒斯坦祖先的強大！摧毀青銅時代的霸權！海上民族！| Learning By Googling"},
+ {"t": "Kenapa Udara Di Delhi SANGAT MEMATIKAN? Umur Penduduknya Berkurang 12 Tahun! | Learning By Googling", "type": "Sains & Teknologi", "date": "8 Okt 2025", "durStr": "16:25", "dur": 16.42, "days": 435, "views": 735911, "yt": "XokCqLQnWm4", "tEn": "Why Is the Air in Delhi SO DEADLY? Residents' Lifespans Reduced by 12 Years! | Learning By Googling", "tZh": "為什麼德里空氣如此致命？居民壽命減少 12 年！| Learning By Googling"},
+ {"t": "US Government Shutdown! PEMERINTAH AS TUTUP! PNS Kena PHK Massal? Layanan Stop! | LearningByGoogling", "type": "Geopolitik", "date": "6 Okt 2025", "durStr": "15:20", "dur": 15.33, "days": 437, "views": 431318, "yt": "UbggH0MmNbI", "tEn": "US Government Shutdown! THE US GOVERNMENT CLOSED! Civil Servants Mass-Laid Off? Services Stopped! | Learning By Googling", "tZh": "美國政府關門！美國政府停擺！公務員大規模被裁？服務停止！| Learning By Googling"},
+ {"t": "KENAPA PARIWISATA THAILAND DROP PARAH? Turis China Kabur, Malaysia Jadi No.1! | Learning By Googling", "type": "Ekonomi", "date": "3 Okt 2025", "durStr": "16:09", "dur": 16.15, "days": 440, "views": 783178, "yt": "ye6yAiNi8aQ", "tEn": "WHY DID THAILAND'S TOURISM DROP DRASTICALLY? Chinese Tourists Fleeing, Malaysia Becomes No.1! | Learning By Googling", "tZh": "為什麼泰國旅遊業暴跌？中國遊客逃離，馬來西亞變成第一名！| Learning By Googling"},
+ {"t": "JEPANG DIBANJIRI ORANG INDIA! Warganya Panik! Kota-kotanya Dikasih Ke Afrika? | Learning By Googling", "type": "Geopolitik", "date": "1 Okt 2025", "durStr": "16:11", "dur": 16.18, "days": 442, "views": 631303, "yt": "_8FRBXbKOOY", "tEn": "JAPAN FLOODED WITH INDIANS! Its Citizens Panic! Its Cities Given to Africa? | Learning By Googling", "tZh": "日本被印度人淹沒！國民恐慌！城市被送給非洲？| Learning By Googling"},
+ {"t": "Fakta KEJAMNYA PEMBANTAIAN 1965! Ada Andil Amrik? Lebih Dari 1 Juta Korban! | Learning By Googling", "type": "Sejarah", "date": "29 Sep 2025", "durStr": "15:35", "dur": 15.58, "days": 444, "views": 837805, "yt": "oc0Bnr7gD9I", "tEn": "Facts of the CRUEL 1965 MASSACRE! Was America Involved? More Than 1 Million Victims! | Learning By Googling", "tZh": "1965 年殘酷大屠殺的事實！美國有參與嗎？超過 100 萬受害者！| Learning By Googling"},
+ {"t": "KENAPA KERTAS BISA JADI UANG? Sejarah Gila Uang Dari Dulu Sampai Sekarang! | Learning By Googling", "type": "Ekonomi", "date": "26 Sep 2025", "durStr": "20:56", "dur": 20.93, "days": 447, "views": 660278, "yt": "DslyUbnKlwQ", "tEn": "WHY CAN PAPER BECOME MONEY? The Crazy History of Money from Ancient Times to Now! | Learning By Googling", "tZh": "為什麼紙可以變成錢？從古至今金錢的瘋狂歷史！| Learning By Googling"},
+ {"t": "Industri V*pe Booming Di Asia Tenggara, Jadi Narkobsky Di Singapore! Bisa Dicambuk! |LearnByGoogling", "type": "Agama & Budaya", "date": "24 Sep 2025", "durStr": "14:25", "dur": 14.42, "days": 449, "views": 255797, "yt": "L1PrOvph1sI", "tEn": "The V*pe Industry Booming in Southeast Asia, Becomes Drugs in Singapore! Can Be Caned! | Learning By Googling", "tZh": "電子菸產業在東南亞蓬勃發展，在新加坡變成毒品！會被鞭刑！| Learning By Googling"},
+ {"t": "Akhir Tragis Klan Shinawatra! Anak Dipecat, Ayah Dipenjara! Kode Boneka Snoopy? | LearningByGoogling", "type": "Geopolitik", "date": "22 Sep 2025", "durStr": "19:32", "dur": 19.53, "days": 451, "views": 281746, "yt": "e6K-er1cOWM", "tEn": "The Tragic End of the Shinawatra Clan! The Daughter Fired, the Father Jailed! The Snoopy Doll Code? | Learning By Googling", "tZh": "Shinawatra 家族的悲慘結局！女兒被解職，父親入獄！史努比玩偶密碼？| Learning By Googling"},
+ {"t": "Gimana Korsel Kalahkan Jepang Di Berbagai Aspek? Malah Dikritik Warga Korsel! | Learning By Googling", "type": "Ekonomi", "date": "19 Sep 2025", "durStr": "15:19", "dur": 15.32, "days": 454, "views": 238217, "yt": "FK51J8qqZsE", "tEn": "How Did South Korea Beat Japan in Various Aspects? Instead Criticized by South Koreans! | Learning By Googling", "tZh": "韓國如何在各方面擊敗日本？反而被韓國人批評！| Learning By Googling"},
+ {"t": "Demo Filipina TERINSPIRASI INDONESIA? Negara Banjir, Anak Pejabat Hidup Mewah! |Learning By Googling", "type": "Geopolitik", "date": "17 Sep 2025", "durStr": "14:06", "dur": 14.1, "days": 456, "views": 389993, "yt": "bPEIYlgFNco", "tEn": "Philippines Protests INSPIRED BY INDONESIA? The Country Flooded, Officials' Children Living in Luxury! | Learning By Googling", "tZh": "菲律賓抗議受印尼啟發？國家淹水，官員子女過著奢華生活！| Learning By Googling"},
+ {"t": "GEN Z NEPAL GULINGKAN PEMERINTAH! Demo Karena Sosmed Diblokir Atau Lawan Korupsi? | LearnByGoogling", "type": "Geopolitik", "date": "15 Sep 2025", "durStr": "16:59", "dur": 16.98, "days": 458, "views": 521888, "yt": "o2DZEATSw_g", "tEn": "NEPAL'S GEN Z OVERTHROWS THE GOVERNMENT! Protesting Because Social Media Was Blocked or Fighting Corruption? | Learning By Googling", "tZh": "尼泊爾 Z 世代推翻政府！抗議是因為社群媒體被封鎖還是反腐敗？| Learning By Googling"},
+ {"t": "Penciptaan Dunia Dibantu RUSA BIRU? Ritualnya Masih Eksis! Mirip Karakter Genshin! | LearnByGoogling", "type": "Agama & Budaya", "date": "12 Sep 2025", "durStr": "20:08", "dur": 20.13, "days": 461, "views": 176971, "yt": "6e_YCxTSKz8", "tEn": "The Creation of the World Assisted by a BLUE DEER? Its Ritual Still Exists! Similar to a Genshin Character! | Learning By Googling", "tZh": "世界的創造有藍鹿協助？它的儀式仍然存在！類似原神角色！| Learning By Googling"},
+ {"t": "Rakyat Sengsara Demi Bangun Istana! Istri Lulusan SD Ngaku Ilmuwan! Rezim Ceasescu! |LearnByGoogling", "type": "Sejarah", "date": "10 Sep 2025", "durStr": "23:29", "dur": 23.48, "days": 463, "views": 617722, "yt": "08K3g9KEHxU", "tEn": "The People Suffer to Build a Palace! A Wife with an Elementary Education Claims to Be a Scientist! The Ceausescu Regime! | Learning By Googling", "tZh": "人民受苦建造宮殿！小學畢業的妻子自稱科學家！Ceausescu 政權！| Learning By Googling"},
+ {"t": "Seberapa Kejam KORUT-NYA AFRIKA? Wamil Seumur Hidup! Rakyat Kabur! Eritrea! | Learning By Googling", "type": "Geopolitik", "date": "8 Sep 2025", "durStr": "18:13", "dur": 18.22, "days": 465, "views": 650431, "yt": "b_DJ6HFCZFo", "tEn": "How Cruel Is AFRICA'S NORTH KOREA? Lifetime Military Service! Citizens Fleeing! Eritrea! | Learning By Googling", "tZh": "非洲的北韓有多殘酷？終身兵役！國民逃亡！厄利垂亞！| Learning By Googling"},
+ {"t": "Sengeri Apa DARURAT MILITER? Penuh Sejarah Gelap! Jalan Cepat Jadi Otoriter? | Learning By Googling", "type": "Sejarah", "date": "5 Sep 2025", "durStr": "16:31", "dur": 16.52, "days": 468, "views": 424182, "yt": "B0x3gnh9cVg", "tEn": "How Scary Is MARTIAL LAW? Full of Dark History! A Fast Track to Becoming Authoritarian? | Learning By Googling", "tZh": "戒嚴有多可怕？充滿黑暗歷史！快速變成威權的捷徑？| Learning By Googling"}
+];
+
+var videos = SEED.map(function(v,i){ var o=Object.assign({},v); o.id=i; return o; });
+var nextId = videos.length;
+var ALL_TYPES=["Sejarah","Geopolitik","Ekonomi","Agama & Budaya","Sains & Teknologi"];
+var state = { model:"CCR", types:ALL_TYPES.slice(), sort:"eff", search:"", selectedId:null, lang:"zh",
+  durMin:0, durMax:null, minViews:0, onlyFrontier:false, tableKey:"date", tableDir:-1 };
+var lastList=[];
+
+
+/* ---------- i18n: EN / ID / CN-TW (default CN-TW) ---------- */
+var I18N = {
+en:{
+ docTitle:"DEA Efficiency Dashboard — Sepulang Sekolah (After School)", langLabel:"Language",
+ heroBadge:"Yes — this example uses Indonesian educational videos",
+ heroTitle:"DEA Efficiency Dashboard<br>Sepulang Sekolah (After School)",
+ heroDesc:"DEA is a way to compare <b>which video is most efficient</b>: small input, big result. Here each Sepulang Sekolah (After School) video — an Indonesian educational channel about history and world topics — is one unit being compared (called a <b>DMU</b>), given an efficiency score from 0 to 1.",
+ stat1v:"2.49M",stat1:"subscribers",stat2v:"800.4M",stat2:"total channel views",
+ stat3v:"1,102",stat3:"videos on the channel",stat4:"videos analysed here",
+ plainAria:"Simple explanation",
+ card1tag:"Input = cost",card1h:"Duration + days live",
+ card1p:"A long video that has been live a long time counts as a bigger “input”: more production time and more time to be watched.",
+ card2tag:"Output = result",card2h:"Views",
+ card2p:"What you get back from that input. More views from the same input means more efficient.",
+ card3tag:"Score 0 – 1",card3h:"1.00 = most efficient",
+ card3p:"A video scoring 1.00 sits on the <i>frontier</i> and is the benchmark. A score of 0.50 means half as efficient as its best benchmark.",
+ modelAria:"DEA model",filterAria:"Filter by video topic",searchPh:"Search video titles…",sortAria:"Sort",
+ sortEff:"Most efficient first",sortViews:"Most views",sortDur:"Longest duration",sortDate:"Newest",
+ kpiAria:"Summary",chartTitle:"Efficiency map",
+ chartSub:"X axis = video duration, Y axis = views (both log scale). Further top-left is more efficient. Click a dot for details.",
+ legendFrontier:"Frontier (score 1.00)",legendMid:"Moderate efficiency",legendLow:"Less efficient",
+ heatTitle:"Efficiency heatmap",heatLow:"Red = weaker",heatHigh:"Green = stronger / frontier",
+ rowsTitle:"Video ranking",
+ addTitle:"Add your own video",
+ addSub:"Any Indonesian video can join — another channel, or even a 電腦王阿達 video. Pick a topic, enter the numbers, and the DEA scores are recalculated instantly.",
+ formTitle:"Video title",phTitle:"e.g. Why did this country …",formType:"Topic",
+ typeSejarah:"History",typeGeopolitik:"Countries & Geopolitics",typeEkonomi:"Economy & Business",typeAgama:"Religion & Culture",typeSains:"Science & Technology",
+ formDur:"Duration (minutes)",phDur:"e.g. 2.5",formDays:"Days live",phDays:"e.g. 7",
+ formViews:"Views",phViews:"e.g. 50000",submitBtn:"Add & recalculate",resetBtn:"Restore original data (200 videos)",
+ learn1Title:"CCR vs BCC — what is the difference?",
+ learn1p1:"<b>CCR</b> treats every video as the same scale: a 13-minute video and a 71-minute talk episode are judged with exactly the same ruler.",
+ learn1p2:"<b>BCC</b> is fairer about scale: videos are compared with similarly sized ones, so scores are usually higher. The CCR–BCC gap points to a <i>scale</i> problem — for example a talk format that runs very long.",
+ learn1p3:"Try clicking BCC above: several videos rise to 1.00 because, for their size, they are already the best.",
+ learn2Title:"The maths behind it",
+ learn2p1:"For each video, DEA finds the weights most favourable to itself, on the condition that no other video may look more than 100% efficient:",
+ formula:"max. (u · views) &nbsp;s.t.&nbsp; v₁·duration + v₂·days = 1,<br>u·viewsⱼ − v₁·durationⱼ − v₂·daysⱼ ≤ 0 &nbsp;∀j",
+ learn2p2:"This dashboard solves the <i>envelopment</i> form (a linear program) directly in the browser, including finding the <b>peers</b> — the benchmark videos each video is compared against.",
+ footer:'Data: the 200 most recent public videos from Sepulang Sekolah (After School) (@sepulangsekolah) — the Videos tab, 5 September 2025 to 16 December 2026, members-only videos excluded — with views &amp; durations as of 17 December 2026, from the <a href="https://www.youtube.com/@sepulangsekolah/videos" target="_blank" rel="noopener">YouTube channel</a>. Views are lifetime totals up to that date, so newer videos have not had time to collect as many as older ones — that is why “days live” is an input. Duration is a proxy for production input, not the real cost. Video topics are classified from their titles (History / Countries &amp; Geopolitics / Economy &amp; Business / Religion &amp; Culture / Science &amp; Technology).',
+ modelCCR:"<b>CCR model</b> — every video is judged with the same ruler, whatever its size. Scores are computed among the <b>{n} videos shown</b>.",
+ modelBCC:"<b>BCC model</b> — videos are compared with similarly sized ones, so it is fairer to long talk episodes. Scores are computed among the <b>{n} videos shown</b>.",
+ allLabel:"All",
+ kpiAvg:"Average efficiency",kpiAvgSub:"of {n} videos ({model})",
+ kpiFrontier:"On the frontier (1.00)",videosCount:"{n} videos",
+ kpiVpm:"Best views per minute",kpiVpmSub:"views ÷ duration",kpiWorst:"Least efficient",
+ emptyFilter:"No videos match the filter.",
+ chartAria:"Scatter chart of duration versus views",axisDur:"Video duration (minutes)",axisViews:"Views",
+ scoreWord:"score",kUnit:"k",
+ heatSub:"Each row is one video, in the same order as the ranking below. Colours in each column are compared among the {n} videos shown ({model} scores). Click a row for details.",
+ heatVideo:"Video",heatScore:"DEA score",heatVpm:"Views / minute",heatVpd:"Views / day",heatShort:"Short duration",
+ rowsSub:"{n} videos shown · {model} scores computed among these videos. Click a row for details.",
+ rowsEmpty:"No videos match. Try loosening the filter or search.",
+ viewsMeta:"{n} views",vpmMeta:"{n} views/min",frontierTag:"FRONTIER",yourVideo:"your video",minUnit:"min",
+ detailTitle:"Video detail",detailEmpty:"Pick a video from the list.",detailScoreSub:"{model} efficiency score",
+ kvDur:"Duration (input)",kvDays:"Days live (input)",daysVal:"{n} days",kvViews:"Views (output)",
+ kvVpm:"Views per minute",kvVpd:"Views per day",
+ verdictGood:"This video is on the <b>frontier</b> — for its input, no other video is more efficient. It is the benchmark for the others.",
+ verdictMid:"Fairly efficient, but there is room. With the same input, its best benchmark could reach about <b>{views} views</b> — or the same result could be achieved with about <b>{pct}%</b> of the current input.",
+ verdictBad:"Less efficient than its benchmark. In theory the same result could be achieved with only about <b>{pct}%</b> of the input — for example a much shorter cut of the same topic.",
+ peersTitle:"Benchmark videos (peers)",deleteBtn:"Remove this video from the analysis",
+ insightTitle:"What the numbers show",noteTitle:"Note",
+ insightFew:"DEA needs several videos to compare — add more videos so the scores mean something.",
+ insightFrontier:"In the <b>{model}</b> model, the frontier has {n} video(s): {list}.",
+ formErr:"Fill in every field with sensible numbers: duration > 0 minutes, days live ≥ 1, views ≥ 1.",
+ formOk:"“{title}” is in the analysis. Its score is in the detail panel.",
+ channelLine:"YouTube channel <b>Sepulang Sekolah (After School)</b> @sepulangsekolah · 200 most recent public videos",
+ snapshot:"Data snapshot: 17 Dec 2026",
+ dataFilters:"Data & filters",
+ typeMulti:"Video topic (multi-select)",
+ keyword:"Title keyword",
+ sortLabel:"Ranking sort",
+ durRange:"Duration range (minutes)",
+ minViews:"Minimum views",
+ minViewsNone:"No minimum",
+ onlyFrontier:"Frontier videos only (full-data score 1.00)",
+ resetFilters:"Reset filters",
+ downloadCsv:"Download filtered results CSV",
+ importCsv:"Import CSV",
+ showing:"Currently showing <b>{n}</b> videos (of {total})",
+ sec1t:"EDA overview",
+ sec1p:"First, the shape of the data: views are concentrated in a few big videos, so medians are the main comparison baseline here; the log₁₀ scale compresses the long tail into a readable range.",
+ histViewsT:"Views distribution",
+ histViewsS:"Videos per views band (linear scale)",
+ histLogT:"log₁₀ views distribution",
+ histLogS:"Horizontal axis is log₁₀(views), each bin 0.3 wide",
+ sec2t:"DEA efficiency",
+ sec2p:"Each video is one DMU: inputs are duration + days live, output is views. The map, heatmap and ranking all recalculate with the filters and the CCR / BCC model.",
+ sec3t:"Interaction",
+ sec3p:"Scatter plots and Spearman rank correlation show how variables move together. <b>Correlation is not causation</b>: older videos have had longer to collect views, and format and topic affect views at the same time.",
+ scat1t:"Duration vs views (log–log)",
+ scat1s:"Both axes log₁₀; dot size = views per minute, colour = DEA score. Click a dot for that video.",
+ scat2t:"Views vs DEA score",
+ scat2s:"Horizontal axis log₁₀(views); vertical axis is the current model's efficiency score.",
+ spearT:"Spearman correlation heatmap",
+ spearS:"Computed on the currently filtered videos (ρ from −1 to +1). Teal = positive, red = negative; deeper colour means stronger correlation.",
+ spearNote:"<b>Reading it:</b> views vs views-per-minute is strongly positive (durations here are fairly uniform, around 18 minutes, so more views almost automatically means denser views); duration vs views is moderately positive, while duration vs views-per-minute is near zero — making a video longer does not by itself dilute its density on this channel.",
+ sec4t:"Video details",
+ sec4p:"Click a column heading to sort. Titles follow the language button (EN / ID / CN-TW); the original Indonesian title is shown underneath. Click a row to see its detail above.",
+ originalTitle:"Original title (Indonesian)",
+ watchYt:"Watch on YouTube ↗",
+ formYt:"YouTube URL (optional)",
+ phYt:"e.g. https://www.youtube.com/watch?v=…",
+ kpiCount:"Videos (filtered)",
+ kpiCountSub:"of {total} videos in total",
+ kpiTotal:"Total views",
+ kpiTotalSub:"full data {n}",
+ kpiMedian:"Median views",
+ kpiMedianSub:"full data {n}",
+ kpiFrontierShare:"Frontier share",
+ ins1t:"Views concentrate at the top",
+ ins1p:"The top 2 videos hold <b>{top2}</b> of all views and the top 5 hold <b>{top5}</b>; the mean ({mean}) is about 1.3× the median ({median}) — a right-skewed, long-tail distribution, but not dominated by one viral hit.",
+ ins2t:"One topic dominates the volume",
+ ins2p:"<b>{domN}</b> of {total} videos are <b>{domType}</b>, and they collect <b>{domShare}</b> of all views — the channel's most frequent topic, so its average efficiency sets the tone for the whole dataset.",
+ ins3t:"Longer videos, more views — moderately",
+ ins3p:"Duration–views Spearman ρ ≈ <b>{rho}</b>. Median views for videos ≥20 min is {longMed}, versus {shortMed} for videos under 15 min; topic and timing are confounders.",
+ ins4t:"Some topics are denser per minute",
+ ins4p:"Median views per minute: <b>{denseType}</b> <b>{denseVpm}</b> vs <b>{sparseType}</b> <b>{sparseVpm}</b>. That density gap is exactly what the DEA score rewards.",
+ colDate:"Date",
+ colTitle:"Title",
+ colType:"Topic",
+ colDur:"Duration",
+ colViews:"Views",
+ colVpm:"Views/min",
+ colDays:"Days live",
+ colScore:"DEA score",
+ colLink:"Link",
+ varDur:"Duration",
+ varDays:"Days live",
+ varViews:"Views",
+ varVpm:"Views/min",
+ varScore:"DEA score",
+ csvImported:"Imported {n} video(s) from CSV. They are now in the analysis.",
+ csvErr:"Could not read that CSV. Needed columns: title, duration_minutes (or duration like 2:53), views. Optional: type, date, days_live, youtube_url, title_en, title_zh.",
+ durUnlimited:"unlimited",
+ rhoDurViews:"Spearman ρ (duration–views) = {rho} (filtered, n={n})",
+ rhoViewsScore:"Spearman ρ (views–DEA score) = {rho} (filtered, n={n})",
+ emptyData:"No videos to show with these filters.",
+ footerNote:"Video titles are translated from Indonesian for the EN and CN-TW views; the original title stays visible in the detail panel and table."
+},
+id:{
+ docTitle:"DEA Efficiency Dashboard — Sepulang Sekolah", langLabel:"Bahasa",
+ heroBadge:"Bisa — ini contohnya pakai video edukasi Indonesia",
+ heroTitle:"DEA Efficiency Dashboard<br>Sepulang Sekolah",
+ heroDesc:"DEA itu cara membandingkan <b>mana video yang paling efisien</b>: modal kecil tapi hasilnya besar. Di sini tiap video Sepulang Sekolah — channel edukasi Indonesia soal sejarah dan topik dunia — jadi satu unit yang dibandingkan (namanya <b>DMU</b>), lalu diberi skor efisiensi 0 sampai 1.",
+ stat1v:"2,49 jt",stat1:"subscriber",stat2v:"800,4 jt",stat2:"total views channel",
+ stat3v:"1.102",stat3:"video di channel",stat4:"video dianalisis di sini",
+ plainAria:"Penjelasan sederhana",
+ card1tag:"Input = modal",card1h:"Durasi + hari tayang",
+ card1p:"Video panjang dan sudah lama tayang dianggap “modalnya” lebih besar: lebih banyak waktu produksi dan lebih lama kesempatan ditonton.",
+ card2tag:"Output = hasil",card2h:"Views",
+ card2p:"Hasil yang didapat dari modal itu. Makin banyak views dari modal yang sama, makin efisien.",
+ card3tag:"Skor 0 – 1",card3h:"1,00 = paling efisien",
+ card3p:"Video berskor 1,00 ada di garis depan (<i>frontier</i>) dan jadi patokan. Skor 0,50 artinya baru setengah seefisien patokan terbaiknya.",
+ modelAria:"Model DEA",filterAria:"Filter topik video",searchPh:"Cari judul video…",sortAria:"Urutkan",
+ sortEff:"Paling efisien dulu",sortViews:"Views terbanyak",sortDur:"Durasi terpanjang",sortDate:"Terbaru",
+ kpiAria:"Ringkasan",chartTitle:"Peta efisiensi",
+ chartSub:"Sumbu X = durasi video, sumbu Y = views (keduanya skala log). Makin ke kiri-atas, makin efisien. Klik titik untuk melihat detailnya.",
+ legendFrontier:"Frontier (skor 1,00)",legendMid:"Efisiensi sedang",legendLow:"Kurang efisien",
+ heatTitle:"Heatmap efisiensi",heatLow:"Merah = lemah",heatHigh:"Hijau = kuat / frontier",
+ rowsTitle:"Peringkat video",
+ addTitle:"Tempatkan video kamu sendiri",
+ addSub:"Video Indonesia apa pun bisa masuk — channel lain, atau video 電腦王阿達 sekalipun. Pilih topiknya, isi angkanya, skor DEA langsung dihitung ulang.",
+ formTitle:"Judul video",phTitle:"cth. Kenapa negara ini …",formType:"Topik",
+ typeSejarah:"Sejarah",typeGeopolitik:"Negara & Geopolitik",typeEkonomi:"Ekonomi & Bisnis",typeAgama:"Agama & Budaya",typeSains:"Sains & Teknologi",
+ formDur:"Durasi (menit)",phDur:"cth. 2,5",formDays:"Sudah tayang (hari)",phDays:"cth. 7",
+ formViews:"Views",phViews:"cth. 50000",submitBtn:"Tambah & hitung ulang",resetBtn:"Kembalikan data awal (200 video)",
+ learn1Title:"CCR vs BCC, bedanya apa?",
+ learn1p1:"<b>CCR</b> menganggap semua video skalanya sama: video 13 menit dan episode ngobrol 71 menit dinilai dengan penggaris yang sama persis.",
+ learn1p2:"<b>BCC</b> lebih adil soal skala: video dibandingkan dengan yang ukurannya mirip, jadi skornya biasanya lebih tinggi. Selisih CCR dan BCC menunjukkan masalah <i>skala</i> — misalnya format ngobrol yang sangat panjang.",
+ learn1p3:"Coba klik BCC di atas: beberapa video naik ke 1,00 karena untuk ukurannya, mereka sudah yang terbaik.",
+ learn2Title:"Rumus di baliknya",
+ learn2p1:"Untuk tiap video, DEA mencari bobot terbaik bagi dirinya sendiri, dengan syarat tidak ada video lain yang boleh terlihat lebih dari 100% efisien:",
+ formula:"maks. (u · views) &nbsp;s.t.&nbsp; v₁·durasi + v₂·hari = 1,<br>u·viewsⱼ − v₁·durasiⱼ − v₂·hariⱼ ≤ 0 &nbsp;∀j",
+ learn2p2:"Dashboard ini menyelesaikan versi <i>envelopment</i>-nya (program linear) langsung di browser, termasuk mencari <b>peer</b> — video patokan yang jadi pembanding tiap video.",
+ footer:'Data: 200 video publik terakhir Sepulang Sekolah (@sepulangsekolah) — tab Videos, 5 September 2025 sampai 16 Desember 2026, video khusus member tidak dimasukkan — views &amp; durasi per 17 Desember 2026, dari <a href="https://www.youtube.com/@sepulangsekolah/videos" target="_blank" rel="noopener">channel YouTube-nya</a>. Views adalah total seumur video sampai tanggal itu, jadi video yang lebih baru belum sempat mengumpulkan views sebanyak video lama — itulah gunanya “hari tayang” sebagai input. Durasi dipakai sebagai proksi modal produksi, bukan biaya sebenarnya. Topik video diklasifikasikan dari judulnya (Sejarah / Negara &amp; Geopolitik / Ekonomi &amp; Bisnis / Agama &amp; Budaya / Sains &amp; Teknologi).',
+ modelCCR:"<b>Model CCR</b> — semua video dinilai dengan penggaris yang sama, apa pun ukurannya. Skor dihitung di antara <b>{n} video yang tampil</b>.",
+ modelBCC:"<b>Model BCC</b> — video dibandingkan dengan yang ukurannya mirip, jadi lebih adil untuk episode ngobrol yang panjang. Skor dihitung di antara <b>{n} video yang tampil</b>.",
+ allLabel:"Semua",
+ kpiAvg:"Rata-rata efisiensi",kpiAvgSub:"dari {n} video ({model})",
+ kpiFrontier:"Di frontier (1,00)",videosCount:"{n} video",
+ kpiVpm:"Views per menit terbaik",kpiVpmSub:"views ÷ durasi",kpiWorst:"Paling kurang efisien",
+ emptyFilter:"Tidak ada video yang cocok dengan filter.",
+ chartAria:"Grafik sebar durasi lawan views",axisDur:"Durasi video (menit)",axisViews:"Views",
+ scoreWord:"skor",kUnit:" rb",
+ heatSub:"Tiap baris satu video, urut seperti peringkat di bawah. Warna tiap kolom dibandingkan di antara {n} video yang tampil (skor {model}). Klik baris untuk detailnya.",
+ heatVideo:"Video",heatScore:"Skor DEA",heatVpm:"Views / menit",heatVpd:"Views / hari",heatShort:"Durasi singkat",
+ rowsSub:"{n} video tampil · skor {model} dihitung di antara video yang tampil ini. Klik baris untuk detail.",
+ rowsEmpty:"Tidak ada video yang cocok. Coba longgarkan filter atau pencarian.",
+ viewsMeta:"{n} views",vpmMeta:"{n} views/menit",frontierTag:"FRONTIER",yourVideo:"video kamu",minUnit:"mnt",
+ detailTitle:"Detail video",detailEmpty:"Pilih satu video dari daftar.",detailScoreSub:"skor efisiensi {model}",
+ kvDur:"Durasi (input)",kvDays:"Hari tayang (input)",daysVal:"{n} hari",kvViews:"Views (output)",
+ kvVpm:"Views per menit",kvVpd:"Views per hari",
+ verdictGood:"Video ini ada di <b>frontier</b> — untuk modalnya, tidak ada video lain yang lebih efisien. Video inilah yang jadi patokan bagi yang lain.",
+ verdictMid:"Cukup efisien, tapi masih ada ruang. Dengan modal yang sama, patokan terbaiknya bisa menghasilkan sekitar <b>{views} views</b> — atau hasil yang sama bisa dicapai dengan modal sekitar <b>{pct}%</b> dari sekarang.",
+ verdictBad:"Kurang efisien dibanding patokannya. Hasil yang sama secara teori bisa dicapai dengan modal sekitar <b>{pct}%</b> saja — misalnya versi topik yang sama tapi jauh lebih pendek.",
+ peersTitle:"Video patokan (peer)",deleteBtn:"Hapus video ini dari analisis",
+ insightTitle:"Yang terlihat dari angkanya",noteTitle:"Catatan",
+ insightFew:"DEA butuh beberapa video untuk dibandingkan — tambahkan lagi videonya supaya skornya bermakna.",
+ insightFrontier:"Di model <b>{model}</b>, frontier-nya diisi {n} video: {list}.",
+ formErr:"Isi semua kolom dengan angka yang masuk akal: durasi > 0 menit, hari tayang ≥ 1, views ≥ 1.",
+ formOk:"“{title}” masuk analisis. Skornya ada di panel detail.",
+ channelLine:"Channel YouTube <b>Sepulang Sekolah</b> @sepulangsekolah · 200 video publik terakhir",
+ snapshot:"Snapshot data: 17 Des 2026",
+ dataFilters:"Data & filter",
+ typeMulti:"Topik video (bisa pilih banyak)",
+ keyword:"Kata kunci judul",
+ sortLabel:"Urutan peringkat",
+ durRange:"Rentang durasi (menit)",
+ minViews:"Views minimum",
+ minViewsNone:"Tanpa minimum",
+ onlyFrontier:"Hanya video frontier (skor data penuh 1,00)",
+ resetFilters:"Reset filter",
+ downloadCsv:"Unduh hasil filter CSV",
+ importCsv:"Impor CSV",
+ showing:"Saat ini menampilkan <b>{n}</b> video (dari {total})",
+ sec1t:"Ringkasan EDA",
+ sec1p:"Pertama lihat bentuk datanya: views terkonsentrasi di sedikit video besar, jadi median dipakai sebagai patokan utama di sini; skala log₁₀ memampatkan ekor panjangnya jadi terbaca.",
+ histViewsT:"Distribusi views",
+ histViewsS:"Jumlah video per rentang views (skala linear)",
+ histLogT:"Distribusi log₁₀ views",
+ histLogS:"Sumbu mendatar log₁₀(views), tiap kotak selebar 0,3",
+ sec2t:"Efisiensi DEA",
+ sec2p:"Tiap video satu DMU: input-nya durasi + hari tayang, output-nya views. Peta, heatmap, dan peringkat semuanya dihitung ulang mengikuti filter dan model CCR / BCC.",
+ sec3t:"Interaksi",
+ sec3p:"Grafik sebar dan korelasi peringkat Spearman menunjukkan bagaimana variabel bergerak bersama. <b>Korelasi bukan sebab-akibat</b>: video lama lebih lama mengumpulkan views, dan format serta topik ikut memengaruhi views.",
+ scat1t:"Durasi vs views (log–log)",
+ scat1s:"Kedua sumbu log₁₀; ukuran titik = views per menit, warna = skor DEA. Klik titik untuk melihat videonya.",
+ scat2t:"Views vs skor DEA",
+ scat2s:"Sumbu mendatar log₁₀(views); sumbu tegak skor efisiensi model saat ini.",
+ spearT:"Heatmap korelasi Spearman",
+ spearS:"Dihitung dari video yang sedang tampil (ρ dari −1 sampai +1). Hijau kebiruan = positif, merah = negatif; makin pekat makin kuat korelasinya.",
+ spearNote:"<b>Cara membacanya:</b> views vs views-per-menit positif kuat (durasi di sini cukup seragam, sekitar 18 menit, jadi views lebih banyak hampir otomatis berarti lebih padat); durasi vs views positif sedang, sedangkan durasi vs views-per-menit mendekati nol — memperpanjang video tidak otomatis mengencerkan kepadatannya di channel ini.",
+ sec4t:"Detail video",
+ sec4p:"Klik judul kolom untuk mengurutkan. Judul mengikuti tombol bahasa (EN / ID / CN-TW); judul asli bahasa Indonesia tampil di bawahnya. Klik baris untuk melihat detailnya di atas.",
+ originalTitle:"Judul asli (bahasa Indonesia)",
+ watchYt:"Tonton di YouTube ↗",
+ formYt:"URL YouTube (opsional)",
+ phYt:"cth. https://www.youtube.com/watch?v=…",
+ kpiCount:"Video (terfilter)",
+ kpiCountSub:"dari total {total} video",
+ kpiTotal:"Total views",
+ kpiTotalSub:"data penuh {n}",
+ kpiMedian:"Median views",
+ kpiMedianSub:"data penuh {n}",
+ kpiFrontierShare:"Porsi frontier",
+ ins1t:"Views terkonsentrasi di atas",
+ ins1p:"2 video teratas memegang <b>{top2}</b> dari semua views dan 5 teratas <b>{top5}</b>; rata-ratanya ({mean}) sekitar 1,3× median ({median}) — distribusi miring kanan berekor panjang, tapi tidak didominasi satu video viral.",
+ ins2t:"Satu topik mendominasi volume",
+ ins2p:"<b>{domN}</b> dari {total} video adalah <b>{domType}</b>, dan mereka mengumpulkan <b>{domShare}</b> dari semua views — topik paling sering di channel ini, jadi rata-rata efisiensinya menentukan nada seluruh dataset.",
+ ins3t:"Video lebih panjang, views lebih banyak — sedang",
+ ins3p:"Spearman ρ durasi–views ≈ <b>{rho}</b>. Median views video ≥20 menit adalah {longMed}, berbanding {shortMed} untuk video di bawah 15 menit; topik dan waktu tayang adalah pengganggu.",
+ ins4t:"Ada topik yang lebih padat per menit",
+ ins4p:"Median views per menit: <b>{denseType}</b> <b>{denseVpm}</b> vs <b>{sparseType}</b> <b>{sparseVpm}</b>. Kesenjangan kepadatan itulah yang diberi hadiah oleh skor DEA.",
+ colDate:"Tanggal",
+ colTitle:"Judul",
+ colType:"Topik",
+ colDur:"Durasi",
+ colViews:"Views",
+ colVpm:"Views/menit",
+ colDays:"Hari tayang",
+ colScore:"Skor DEA",
+ colLink:"Tautan",
+ varDur:"Durasi",
+ varDays:"Hari tayang",
+ varViews:"Views",
+ varVpm:"Views/menit",
+ varScore:"Skor DEA",
+ csvImported:"{n} video berhasil diimpor dari CSV dan masuk analisis.",
+ csvErr:"CSV itu tidak bisa dibaca. Kolom wajib: title, duration_minutes (atau duration seperti 2:53), views. Opsional: type, date, days_live, youtube_url, title_en, title_zh.",
+ durUnlimited:"tanpa batas",
+ rhoDurViews:"Spearman ρ (durasi–views) = {rho} (terfilter, n={n})",
+ rhoViewsScore:"Spearman ρ (views–skor DEA) = {rho} (terfilter, n={n})",
+ emptyData:"Tidak ada video yang tampil dengan filter ini.",
+ footerNote:"Judul video diterjemahkan dari bahasa Indonesia untuk tampilan EN dan CN-TW; judul aslinya tetap tampil di panel detail dan tabel."
+},
+zh:{
+ docTitle:"DEA 效率分析儀表板 — Sepulang Sekolah（放學後）", langLabel:"語言",
+ heroBadge:"可以 — 這是用印尼教育影片做的範例",
+ heroTitle:"DEA 效率分析儀表板<br>Sepulang Sekolah（放學後）",
+ heroDesc:"DEA 是一種比較<b>哪支影片最有效率</b>的方法：投入小、成果大。這裡把 Sepulang Sekolah（放學後）— 一個講歷史與世界議題的印尼教育頻道 — 的每支影片當作一個比較單位（稱為 <b>DMU</b>），並給予 0 到 1 的效率分數。",
+ stat1v:"249萬",stat1:"訂閱者",stat2v:"8.00億",stat2:"頻道總觀看次數",
+ stat3v:"1,102",stat3:"頻道影片數",stat4:"本頁分析影片",
+ plainAria:"簡單說明",
+ card1tag:"投入 = 成本",card1h:"片長 + 上架天數",
+ card1p:"片長越長、上架越久，視為「投入」越大：製作時間更多，被觀看的機會也更久。",
+ card2tag:"產出 = 成果",card2h:"觀看次數",
+ card2p:"從投入得到的成果。同樣的投入換到越多觀看次數，就越有效率。",
+ card3tag:"分數 0 – 1",card3h:"1.00 = 最有效率",
+ card3p:"分數 1.00 的影片位在效率前緣（<i>frontier</i>），是其他影片的標竿。0.50 表示只有最佳標竿的一半效率。",
+ modelAria:"DEA 模型",filterAria:"影片主題篩選",searchPh:"搜尋影片標題…",sortAria:"排序",
+ sortEff:"效率最高優先",sortViews:"觀看次數最多",sortDur:"片長最長",sortDate:"最新",
+ kpiAria:"摘要",chartTitle:"效率地圖",
+ chartSub:"X 軸 = 片長，Y 軸 = 觀看次數（皆為對數尺度）。越靠左上越有效率。點擊圓點查看詳情。",
+ legendFrontier:"前緣（分數 1.00）",legendMid:"效率中等",legendLow:"效率較低",
+ heatTitle:"效率熱力圖",heatLow:"紅色 = 較弱",heatHigh:"綠色 = 較強 / 前緣",
+ rowsTitle:"影片排名",
+ addTitle:"放入你自己的影片",
+ addSub:"任何印尼影片都可以加入 — 其他頻道，甚至 電腦王阿達 的影片也行。選一個主題、填入數字，DEA 分數會立即重新計算。",
+ formTitle:"影片標題",phTitle:"例：為什麼這個國家……",formType:"主題",
+ typeSejarah:"歷史",typeGeopolitik:"國家與地緣政治",typeEkonomi:"經濟與商業",typeAgama:"宗教與文化",typeSains:"科學與科技",
+ formDur:"片長（分鐘）",phDur:"例：2.5",formDays:"已上架（天）",phDays:"例：7",
+ formViews:"觀看次數",phViews:"例：50000",submitBtn:"加入並重新計算",resetBtn:"還原原始資料（200 支影片）",
+ learn1Title:"CCR 與 BCC 有什麼不同？",
+ learn1p1:"<b>CCR</b> 假設所有影片規模相同：13 分鐘的影片和 71 分鐘的對談節目，用完全相同的尺來衡量。",
+ learn1p2:"<b>BCC</b> 對規模比較公平：影片會和大小相近的影片比較，所以分數通常較高。CCR 與 BCC 的差距反映的是<i>規模</i>問題 — 例如對談節目格式太長。",
+ learn1p3:"試著點上方 BCC：有些影片會升到 1.00，因為以它們的規模來說已經是最好的。",
+ learn2Title:"背後的公式",
+ learn2p1:"對每支影片，DEA 會找出一組對它最有利的權重，前提是其他任何影片都不能看起來超過 100% 有效率：",
+ formula:"最大化 (u · 觀看) &nbsp;使得&nbsp; v₁·片長 + v₂·天數 = 1,<br>u·觀看ⱼ − v₁·片長ⱼ − v₂·天數ⱼ ≤ 0 &nbsp;∀j",
+ learn2p2:"本儀表板直接在瀏覽器中求解其<i>包絡形式</i>（線性規劃），並找出 <b>peer</b> — 作為每支影片比較標竿的影片。",
+ footer:'資料：Sepulang Sekolah（放學後）（@sepulangsekolah）最近 200 支公開影片 — Videos 分頁，2025 年 9 月 5 日至 2026 年 12 月 16 日，會員專屬影片不列入 — 觀看次數與片長截至 2026 年 12 月 17 日，來源 <a href="https://www.youtube.com/@sepulangsekolah/videos" target="_blank" rel="noopener">YouTube 頻道</a>。觀看次數是截至該日的累計總數，較新的影片還來不及累積到和舊影片一樣多 — 這正是把「上架天數」當作投入的原因。片長是製作投入的代理指標，並非實際成本。影片主題依標題內容分類（歷史／國家與地緣政治／經濟與商業／宗教與文化／科學與科技）。',
+ modelCCR:"<b>CCR 模型</b> — 所有影片用同一把尺衡量，不論規模大小。分數是在<b>顯示的 {n} 支影片</b>之間計算。",
+ modelBCC:"<b>BCC 模型</b> — 影片會和大小相近的影片比較，對長時間對談節目比較公平。分數是在<b>顯示的 {n} 支影片</b>之間計算。",
+ allLabel:"全部",
+ kpiAvg:"平均效率",kpiAvgSub:"共 {n} 支影片（{model}）",
+ kpiFrontier:"位在前緣（1.00）",videosCount:"{n} 支影片",
+ kpiVpm:"每分鐘觀看最佳",kpiVpmSub:"觀看次數 ÷ 片長",kpiWorst:"效率最低",
+ emptyFilter:"沒有符合篩選的影片。",
+ chartAria:"片長與觀看次數散布圖",axisDur:"影片片長（分鐘）",axisViews:"觀看次數",
+ scoreWord:"分數",kUnit:"千",
+ heatSub:"每一列是一支影片，順序與下方排名相同。每欄顏色是在顯示的 {n} 支影片之間比較（{model} 分數）。點擊該列查看詳情。",
+ heatVideo:"影片",heatScore:"DEA 分數",heatVpm:"每分鐘觀看",heatVpd:"每天觀看",heatShort:"片長較短",
+ rowsSub:"顯示 {n} 支影片 · {model} 分數在這些影片之間計算。點擊該列查看詳情。",
+ rowsEmpty:"沒有符合的影片。試著放寬篩選或搜尋。",
+ viewsMeta:"{n} 次觀看",vpmMeta:"每分鐘 {n} 次觀看",frontierTag:"前緣",yourVideo:"你的影片",minUnit:"分鐘",
+ detailTitle:"影片詳情",detailEmpty:"從清單中選一支影片。",detailScoreSub:"{model} 效率分數",
+ kvDur:"片長（投入）",kvDays:"上架天數（投入）",daysVal:"{n} 天",kvViews:"觀看次數（產出）",
+ kvVpm:"每分鐘觀看",kvVpd:"每天觀看",
+ verdictGood:"這支影片位在<b>前緣</b> — 以它的投入來看，沒有其他影片更有效率。它就是其他影片的標竿。",
+ verdictMid:"效率不錯，但還有進步空間。同樣的投入下，最佳標竿約可達到 <b>{views} 次觀看</b> — 或用目前約 <b>{pct}%</b> 的投入就能達到相同成果。",
+ verdictBad:"效率低於它的標竿。理論上用約 <b>{pct}%</b> 的投入就能達到相同成果 — 例如把同一主題剪得短得多。",
+ peersTitle:"標竿影片（peer）",deleteBtn:"將此影片移出分析",
+ insightTitle:"數字顯示的結果",noteTitle:"備註",
+ insightFew:"DEA 需要多支影片才能比較 — 再加入一些影片，分數才有意義。",
+ insightFrontier:"在 <b>{model}</b> 模型中，前緣上有 {n} 支影片：{list}。",
+ formErr:"請在所有欄位填入合理數字：片長 > 0 分鐘、上架天數 ≥ 1、觀看次數 ≥ 1。",
+ formOk:"「{title}」已加入分析，分數在詳情面板中。",
+ channelLine:"YouTube 頻道 <b>Sepulang Sekolah（放學後）</b> @sepulangsekolah · 最近 200 支公開影片",
+ snapshot:"資料快照：2026-12-17",
+ dataFilters:"資料與篩選",
+ typeMulti:"影片主題（可複選）",
+ keyword:"標題關鍵字",
+ sortLabel:"排名排序",
+ durRange:"影片時長範圍（分鐘）",
+ minViews:"最低觀看次數",
+ minViewsNone:"不限",
+ onlyFrontier:"只看前緣影片（完整資料分數 1.00）",
+ resetFilters:"重置篩選",
+ downloadCsv:"下載篩選結果 CSV",
+ importCsv:"匯入 CSV",
+ showing:"目前顯示 <b>{n}</b> 支影片（全部 {total} 支）",
+ sec1t:"EDA 總覽",
+ sec1p:"先看分布形狀：觀看高度集中在少數大影片，所以本頁以中位數為主要比較基準；log₁₀ 尺度則把長尾壓縮到可讀範圍。",
+ histViewsT:"觀看次數分布",
+ histViewsS:"依觀看區間分組的影片支數（線性尺度）",
+ histLogT:"log₁₀ 觀看分布",
+ histLogS:"橫軸為 log₁₀（觀看次數），每格寬 0.3",
+ sec2t:"DEA 效率",
+ sec2p:"每支影片是一個 DMU：投入是片長 + 上架天數，產出是觀看次數。效率地圖、熱力圖與排名都會隨篩選與 CCR / BCC 模型即時重算。",
+ sec3t:"互動關係",
+ sec3p:"散布圖與 Spearman 等級相關用來描述變數間的單調關係。<b>相關不代表因果</b>：舊影片累積時間較長，發布世代、題材與格式都會同時影響觀看。",
+ scat1t:"時長 vs 觀看（log–log）",
+ scat1s:"雙軸皆為 log₁₀ 尺度；點大小＝每分鐘觀看，顏色＝DEA 分數。點擊圓點查看該支影片。",
+ scat2t:"觀看 vs DEA 分數",
+ scat2s:"橫軸 log₁₀（觀看次數）；縱軸為目前模型的效率分數。",
+ spearT:"Spearman 相關熱圖",
+ spearS:"依目前篩選計算 ρ（−1～+1）。青色＝正相關，紅色＝負相關，顏色越深相關越強。",
+ spearNote:"<b>解讀：</b>觀看 vs 每分鐘觀看呈強正相關（這裡片長相當一致，約 18 分鐘，所以觀看越多幾乎自動代表密度越高）；時長 vs 觀看中度正相關，而時長 vs 每分鐘觀看接近零 — 在這個頻道，把影片做長並不會自動稀釋密度。",
+ sec4t:"影片明細",
+ sec4p:"點擊欄位標題可排序。標題跟隨語言按鈕（EN / ID / CN-TW），下方保留印尼文原標題。點擊該列可在上方查看詳情。",
+ originalTitle:"原標題（印尼文）",
+ watchYt:"在 YouTube 觀看 ↗",
+ formYt:"YouTube 網址（選填）",
+ phYt:"例：https://www.youtube.com/watch?v=…",
+ kpiCount:"影片數（篩選後）",
+ kpiCountSub:"全部共 {total} 支",
+ kpiTotal:"總觀看次數",
+ kpiTotalSub:"完整資料 {n} 次",
+ kpiMedian:"觀看中位數",
+ kpiMedianSub:"完整資料 {n}",
+ kpiFrontierShare:"前緣占比",
+ ins1t:"觀看高度集中在頭部",
+ ins1p:"前 2 支影片占總觀看 <b>{top2}</b>，前 5 支占 <b>{top5}</b>；整體平均（{mean}）約為中位數（{median}）的 1.3 倍，呈右偏長尾分布，但沒有被單一爆紅影片主導。",
+ ins2t:"單一主題占了大部分量體",
+ ins2p:"{total} 支影片中有 <b>{domN}</b> 支是<b>{domType}</b>，收集了 <b>{domShare}</b> 的總觀看 — 這是頻道最常出現的主題，它的平均效率決定了整個資料集的基調。",
+ ins3t:"長片與觀看呈中度正相關",
+ ins3p:"時長–觀看 Spearman ρ ≈ <b>{rho}</b>。20 分鐘以上影片觀看中位數為 {longMed}，15 分鐘以下為 {shortMed}；主題與發布時機是干擾因子。",
+ ins4t:"有些主題每分鐘密度更高",
+ ins4p:"每分鐘觀看中位數：<b>{denseType}</b> <b>{denseVpm}</b>，<b>{sparseType}</b> <b>{sparseVpm}</b>。這個密度差距正是 DEA 分數獎勵的東西。",
+ colDate:"發布日期",
+ colTitle:"標題",
+ colType:"主題",
+ colDur:"時長",
+ colViews:"觀看",
+ colVpm:"每分鐘觀看",
+ colDays:"上架天數",
+ colScore:"DEA 分數",
+ colLink:"連結",
+ varDur:"時長",
+ varDays:"上架天數",
+ varViews:"觀看",
+ varVpm:"每分鐘觀看",
+ varScore:"DEA 分數",
+ csvImported:"已從 CSV 匯入 {n} 支影片並加入分析。",
+ csvErr:"無法讀取該 CSV。必填欄位：title、duration_minutes（或 duration 如 2:53）、views。選填：type、date、days_live、youtube_url、title_en、title_zh。",
+ durUnlimited:"不限",
+ rhoDurViews:"Spearman ρ（時長–觀看）= {rho}（目前篩選，n={n}）",
+ rhoViewsScore:"Spearman ρ（觀看–DEA 分數）= {rho}（目前篩選，n={n}）",
+ emptyData:"此篩選下沒有影片可顯示。",
+ footerNote:"影片標題已由印尼文翻譯為 EN 與 CN-TW 版本；原標題保留在詳情面板與明細表中。"
+}};
+function tr(k){return (I18N[state.lang]&&I18N[state.lang][k])||I18N.zh[k]||k;}
+function tf(k,vals){
+  return tr(k).replace(/\{(\w+)\}/g,function(m,name){
+    return vals&&vals[name]!==undefined?vals[name]:m;});
+}
+function typeLabel(tp){
+  return tp==="Sejarah"?tr("typeSejarah"):tp==="Geopolitik"?tr("typeGeopolitik"):
+    tp==="Ekonomi"?tr("typeEkonomi"):tp==="Agama & Budaya"?tr("typeAgama"):tr("typeSains");
+}
+function applyLang(lang){
+  state.lang=lang;
+  document.documentElement.lang=lang==="zh"?"zh-Hant-TW":lang;
+  document.title=tr("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.innerHTML=tr(el.getAttribute("data-i18n"));});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    el.setAttribute("placeholder",tr(el.getAttribute("data-i18n-ph")));});
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+    el.setAttribute("aria-label",tr(el.getAttribute("data-i18n-aria")));});
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lang")===lang);});
+  var msg=document.getElementById("form-msg");
+  if(msg)msg.hidden=true;
+  render();
+}
+
+/* ---------- solver DEA: program linear dua fase (simpleks) ---------- */
+function solveLP(c,A,b){
+  var K=A.length,N=c.length,T=[],basis=[],i,j;
+  for(i=0;i<K;i++){
+    var row=new Array(N+K+1).fill(0);
+    for(j=0;j<N;j++)row[j]=A[i][j];
+    row[N+i]=1;row[N+K]=b[i];
+    if(b[i]<0)for(j=0;j<=N+K;j++)row[j]*=-1;
+    T.push(row);basis.push(N+i);
+  }
+  function pivot(T,basis,obj){
+    var rows=T.length,cols=T[0].length,enter=-1;
+    for(var j=0;j<cols-1;j++){if(obj[j]<-1e-9){enter=j;break;}}
+    if(enter<0)return false;
+    var leave=-1,best=Infinity;
+    for(var i=0;i<rows;i++){
+      if(T[i][enter]>1e-9){
+        var ratio=T[i][cols-1]/T[i][enter];
+        if(ratio<best-1e-9||(Math.abs(ratio-best)<=1e-9&&(leave<0||basis[i]<basis[leave]))){best=ratio;leave=i;}
+      }
+    }
+    if(leave<0)throw new Error("unbounded");
+    var piv=T[leave][enter];
+    for(var j2=0;j2<cols;j2++)T[leave][j2]/=piv;
+    for(var i2=0;i2<rows;i2++){
+      if(i2!==leave&&Math.abs(T[i2][enter])>1e-12){
+        var f=T[i2][enter];
+        for(var j3=0;j3<cols;j3++)T[i2][j3]-=f*T[leave][j3];
+      }
+    }
+    if(Math.abs(obj[enter])>1e-12){
+      var f2=obj[enter];
+      for(var j4=0;j4<cols;j4++)obj[j4]-=f2*T[leave][j4];
+    }
+    basis[leave]=enter;return true;
+  }
+  var obj1=new Array(N+K+1).fill(0);
+  for(j=N;j<N+K;j++)obj1[j]=1;
+  for(i=0;i<K;i++){var f=obj1[basis[i]];if(f!==0)for(j=0;j<=N+K;j++)obj1[j]-=f*T[i][j];}
+  var guard=0;
+  while(pivot(T,basis,obj1)){if(++guard>10000)throw new Error("loop");}
+  for(i=0;i<K;i++){
+    if(basis[i]>=N){
+      var col=-1;
+      for(j=0;j<N;j++){if(Math.abs(T[i][j])>1e-9){col=j;break;}}
+      if(col>=0){
+        var piv=T[i][col];
+        for(j=0;j<=N+K;j++)T[i][j]/=piv;
+        for(var r=0;r<K;r++){
+          if(r!==i&&Math.abs(T[r][col])>1e-12){
+            var fr=T[r][col];
+            for(j=0;j<=N+K;j++)T[r][j]-=fr*T[i][j];
+          }
+        }
+        basis[i]=col;
+      }
+    }
+  }
+  var T2=T.map(function(row){return row.slice(0,N).concat([row[N+K]]);});
+  var obj2=c.slice().concat([0]);
+  for(i=0;i<K;i++){
+    if(basis[i]<N){var f3=obj2[basis[i]];if(f3!==0)for(j=0;j<=N;j++)obj2[j]-=f3*T2[i][j];}
+  }
+  guard=0;
+  while(pivot(T2,basis,obj2)){if(++guard>10000)throw new Error("loop");}
+  var x=new Array(N).fill(0);
+  for(i=0;i<K;i++)if(basis[i]<N)x[basis[i]]=T2[i][N];
+  return x;
+}
+
+/* DEA input-oriented: input [durasi, hari], output [views].
+   Baris diskalakan (durasi/100, hari/100, views/100000) supaya simpleks
+   tetap stabil secara numerik pada 200 DMU; theta & lambda tidak berubah. */
+function dea(list,idx,bcc){
+  var n=list.length,m=2,s=1,N=n+1+m+s,A=[],b=[],i,j;
+  for(i=0;i<m;i++){
+    var row=new Array(N).fill(0),key=i===0?"dur":"days";
+    list.forEach(function(d,jj){row[jj]=d[key]/100;});
+    row[n]=-list[idx][key]/100;row[n+1+i]=1;
+    A.push(row);b.push(0);
+  }
+  var orow=new Array(N).fill(0);
+  list.forEach(function(d,jj){orow[jj]=d.views/100000;});
+  orow[n+1+m]=-1;A.push(orow);b.push(list[idx].views/100000);
+  if(bcc){var brow=new Array(N).fill(0);for(j=0;j<n;j++)brow[j]=1;A.push(brow);b.push(1);}
+  var c=new Array(N).fill(0);c[n]=1;
+  var x=solveLP(c,A,b);
+  return {theta:Math.min(1,Math.max(0,x[n])),lambda:x.slice(0,n)};
+}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(ch){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+function fmt(n){return Math.round(n).toLocaleString(state.lang==="id"?"id-ID":state.lang==="zh"?"zh-TW":"en-US");}
+function score(n){var v=n.toFixed(2);return state.lang==="id"?v.replace(".",","):v;}
+function typeClass(t){return t==="Sejarah"?"tc-sejarah":t==="Geopolitik"?"tc-geo":
+  t==="Ekonomi"?"tc-eko":t==="Agama & Budaya"?"tc-aga":"tc-sain";}
+function shortTitle(t){return t.length>72?t.slice(0,72)+"…":t;}
+function durLabel(v){return v.custom?(v.dur+" "+tr("minUnit")):(v.durStr||(v.dur+" "+tr("minUnit")));}
+function dateLabel(v){
+  if(v.custom||!v.date||v.date==="video kamu")return tr("yourVideo");
+  var m=/^(\d+) (\w+) (\d+)$/.exec(v.date);
+  if(!m)return v.date;
+  var months={Jan:1,Feb:2,Mar:3,Apr:4,Mei:5,Jun:6,Jul:7,Agu:8,Sep:9,Okt:10,Nov:11,Des:12};
+  var enMon=["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var mo=months[m[2]]; if(!mo)return v.date;
+  if(state.lang==="zh")return m[3]+"年"+mo+"月"+(+m[1])+"日";
+  if(state.lang==="en")return m[1]+" "+enMon[mo]+" "+m[3];
+  return v.date;
+}
+
+
+function displayTitle(v){
+  if(state.lang==="en"&&v.tEn)return v.tEn;
+  if(state.lang==="zh"&&v.tZh)return v.tZh;
+  return v.t;
+}
+function median(arr){
+  if(!arr.length)return NaN;
+  var a=arr.slice().sort(function(x,y){return x-y;}),m=Math.floor(a.length/2);
+  return a.length%2?a[m]:(a[m-1]+a[m])/2;
+}
+function pct(x){
+  var v=(x*100).toFixed(1);
+  if(state.lang==="id")v=v.replace(".",",");
+  return v+"%";
+}
+function ranks(arr){
+  var idx=arr.map(function(v,i){return [v,i];}).sort(function(a,b){return a[0]-b[0];});
+  var r=new Array(arr.length),i=0;
+  while(i<idx.length){
+    var j=i;
+    while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;
+    var avg=(i+j)/2+1;
+    for(var k=i;k<=j;k++)r[idx[k][1]]=avg;
+    i=j+1;
+  }
+  return r;
+}
+function spearman(xs,ys){
+  if(xs.length<3)return NaN;
+  var rx=ranks(xs),ry=ranks(ys),n=xs.length;
+  var mx=rx.reduce(function(a,b){return a+b;},0)/n,my=ry.reduce(function(a,b){return a+b;},0)/n;
+  var num=0,dx=0,dy=0;
+  for(var i=0;i<n;i++){num+=(rx[i]-mx)*(ry[i]-my);dx+=(rx[i]-mx)*(rx[i]-mx);dy+=(ry[i]-my)*(ry[i]-my);}
+  return (dx&&dy)?num/Math.sqrt(dx*dy):NaN;
+}
+function rhoLabel(x){return isNaN(x)?"—":score(x);}
+function parseYtId(str){
+  if(!str)return "";
+  str=String(str).trim();
+  var m=/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/.exec(str);
+  if(m)return m[1];
+  return /^[A-Za-z0-9_-]{6,}$/.test(str)?str:"";
+}
+
+function visibleVideos(){
+  var frontierIds=null;
+  if(state.onlyFrontier&&videos.length){
+    frontierIds={};
+    videos.forEach(function(v,i){
+      if(dea(videos,i,state.model==="BCC").theta>=0.999)frontierIds[v.id]=true;
+    });
+  }
+  return videos.filter(function(v){
+    if(state.types.indexOf(v.type)<0)return false;
+    if(v.dur<state.durMin)return false;
+    if(state.durMax!==null&&v.dur>state.durMax)return false;
+    if(v.views<state.minViews)return false;
+    if(frontierIds&&!frontierIds[v.id])return false;
+    if(state.search){
+      var hay=(v.t+" "+(v.tEn||"")+" "+(v.tZh||"")).toLowerCase();
+      if(hay.indexOf(state.search.toLowerCase())<0)return false;
+    }
+    return true;
+  });
+}
+
+var results={}; /* id -> {theta, lambda, peers:[{v,lam}]} */
+function compute(list){
+  results={};
+  list.forEach(function(v,i){
+    var r;
+    try{r=dea(list,i,state.model==="BCC");}
+    catch(e){r={theta:0,lambda:[]};}
+
+    var peers=[];
+    r.lambda.forEach(function(lam,j){if(lam>0.005&&list[j].id!==v.id)peers.push({v:list[j],lam:lam});});
+    peers.sort(function(a,b){return b.lam-a.lam;});
+    results[v.id]={theta:r.theta,peers:peers};
+  });
+}
+
+/* ---------- render ---------- */
+function render(){
+  var list=visibleVideos();
+  lastList=list;
+  compute(list);
+  if(state.selectedId===null||!results[state.selectedId]){
+    var best=list.slice().sort(function(a,b){return results[b.id].theta-results[a.id].theta;})[0];
+    state.selectedId=best?best.id:null;
+  }
+  document.getElementById("btn-ccr").setAttribute("aria-pressed",state.model==="CCR");
+  document.getElementById("btn-bcc").setAttribute("aria-pressed",state.model==="BCC");
+  document.getElementById("model-note").innerHTML =
+    tf(state.model==="CCR"?"modelCCR":"modelBCC",{n:list.length});
+  document.getElementById("showing").innerHTML=tf("showing",{n:list.length,total:videos.length});
+  var sliderMax=Math.max(10,Math.ceil(Math.max.apply(null,videos.map(function(v){return v.dur;}).concat([10]))));
+  var dMin=document.getElementById("dur-min"),dMax=document.getElementById("dur-max");
+  dMin.max=sliderMax;dMax.max=sliderMax;
+  dMin.value=state.durMin;
+  dMax.value=state.durMax===null?sliderMax:state.durMax;
+  document.getElementById("dur-label").textContent=
+    state.durMin+" "+tr("minUnit")+" – "+(state.durMax===null?tr("durUnlimited"):state.durMax+" "+tr("minUnit"));
+  renderChips();renderInsightCards();renderKpis(list);renderHistograms(list);
+  renderChart(list);renderHeatmap(list);renderRows(list);renderDetail(list);
+  renderInteraction(list);renderTable(list);
+}
+
+function renderChips(){
+  document.getElementById("filter-chips").innerHTML=ALL_TYPES.map(function(tp){
+    var n=videos.filter(function(v){return v.type===tp;}).length;
+    return '<button data-filter="'+esc(tp)+'" aria-pressed="'+(state.types.indexOf(tp)>=0)+'">'+esc(typeLabel(tp))+" ("+n+")</button>";
+  }).join("");
+}
+
+function renderInsightCards(){
+  var el=document.getElementById("insight-cards");
+  if(!videos.length){el.innerHTML="";return;}
+  var totalViews=videos.reduce(function(a,v){return a+v.views;},0);
+  var byViews=videos.slice().sort(function(a,b){return b.views-a.views;});
+  function share(k){return byViews.slice(0,k).reduce(function(a,v){return a+v.views;},0)/totalViews;}
+  var byType=ALL_TYPES.map(function(tp){
+    var arr=videos.filter(function(v){return v.type===tp;});
+    return {tp:tp,n:arr.length,
+      share:arr.reduce(function(a,v){return a+v.views;},0)/totalViews,
+      vpm:arr.length?median(arr.map(function(v){return v.views/v.dur;})):0};
+  }).filter(function(x){return x.n>0;});
+  var dom=byType.slice().sort(function(a,b){return b.n-a.n;})[0];
+  var dense=byType.slice().sort(function(a,b){return b.vpm-a.vpm;})[0];
+  var sparse=byType.slice().sort(function(a,b){return a.vpm-b.vpm;})[0];
+  var rho=spearman(videos.map(function(v){return v.dur;}),videos.map(function(v){return v.views;}));
+  var longMed=median(videos.filter(function(v){return v.dur>=20;}).map(function(v){return v.views;}));
+  var shortMed=median(videos.filter(function(v){return v.dur<15;}).map(function(v){return v.views;}));
+  function card(t,p){return '<div class="insight-card"><h3>'+esc(tr(t))+"</h3><p>"+p+"</p></div>";}
+  el.innerHTML=
+    card("ins1t",tf("ins1p",{top2:pct(share(2)),top5:pct(share(5)),
+      mean:fmt(totalViews/videos.length),median:fmt(median(videos.map(function(v){return v.views;})))}))+
+    card("ins2t",tf("ins2p",{domType:esc(typeLabel(dom.tp)),domN:dom.n,total:videos.length,
+      domShare:pct(dom.share)}))+
+    card("ins3t",tf("ins3p",{rho:rhoLabel(rho),
+      longMed:isNaN(longMed)?"—":fmt(longMed),shortMed:isNaN(shortMed)?"—":fmt(shortMed)}))+
+    card("ins4t",tf("ins4p",{denseType:esc(typeLabel(dense.tp)),denseVpm:fmt(dense.vpm),
+      sparseType:esc(typeLabel(sparse.tp)),sparseVpm:fmt(sparse.vpm)}));
+}
+
+function renderKpis(list){
+  var el=document.getElementById("kpis");
+  var fullTotal=videos.reduce(function(a,v){return a+v.views;},0);
+  var fullMed=median(videos.map(function(v){return v.views;}));
+  if(!list.length){
+    el.innerHTML=kpi(tr("kpiCount"),"0",tf("kpiCountSub",{total:videos.length}))+
+      kpi(tr("kpiTotal"),"0",tf("kpiTotalSub",{n:fmt(fullTotal)}))+
+      kpi(tr("kpiMedian"),"—",tf("kpiMedianSub",{n:fmt(fullMed)}))+
+      kpi(tr("kpiAvg"),"—",state.model)+kpi(tr("kpiFrontierShare"),"—","—");
+    return;
+  }
+  var thetas=list.map(function(v){return results[v.id].theta;});
+  var avg=thetas.reduce(function(a,b){return a+b;},0)/thetas.length;
+  var frontier=list.filter(function(v){return results[v.id].theta>=0.999;});
+  el.innerHTML=
+    kpi(tr("kpiCount"),fmt(list.length),tf("kpiCountSub",{total:videos.length}))+
+    kpi(tr("kpiTotal"),fmt(list.reduce(function(a,v){return a+v.views;},0)),tf("kpiTotalSub",{n:fmt(fullTotal)}))+
+    kpi(tr("kpiMedian"),fmt(median(list.map(function(v){return v.views;}))),tf("kpiMedianSub",{n:fmt(fullMed)}))+
+    kpi(tr("kpiAvg"),score(avg),tf("kpiAvgSub",{n:list.length,model:state.model}))+
+    kpi(tr("kpiFrontierShare"),pct(frontier.length/list.length),
+      tf("videosCount",{n:frontier.length})+(frontier.length?" · "+esc(shortTitle(displayTitle(frontier[0]))):""));
+  function kpi(l,v,sub){return '<div class="kpi"><div class="k-label">'+l+'</div><div class="k-val">'+v+'</div><div class="k-sub">'+sub+"</div></div>";}
+}
+
+function histSvg(labels,counts,color){
+  var W=560,H=300,pl=44,pr=10,pt=26,pb=44;
+  var max=Math.max.apply(null,counts.concat([1]));
+  var bw=(W-pl-pr)/counts.length;
+  var s='<svg viewBox="0 0 '+W+" "+H+'" role="img">';
+  [0,0.5,1].forEach(function(f){
+    var y=pt+(1-f)*(H-pt-pb),val=Math.round(max*f);
+    s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/>';
+    s+='<text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+val+"</text>";
+  });
+  counts.forEach(function(c,i){
+    var h=(H-pt-pb)*(c/max),x=pl+i*bw+3,y=H-pb-h;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-6).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+color+'"><title>'+esc(labels[i])+": "+c+"</title></rect>";
+    if(c>0)s+='<text x="'+(x+(bw-6)/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">'+c+"</text>";
+    s+='<text x="'+(x+(bw-6)/2).toFixed(1)+'" y="'+(H-pb+18)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(labels[i])+"</text>";
+  });
+  return s+"</svg>";
+}
+function renderHistograms(list){
+  var e1=document.getElementById("hist-views"),e2=document.getElementById("hist-log");
+  if(!list.length){e1.innerHTML='<p class="empty">'+esc(tr("emptyData"))+"</p>";e2.innerHTML=e1.innerHTML;return;}
+  var edges=[0,250000,400000,550000,700000,1000000,1500000,2500000,Infinity];
+  var labels=["<250k","250–400k","400–550k","550–700k","700k–1M","1–1.5M","1.5–2.5M","2.5M+"];
+  var counts=labels.map(function(_,i){
+    return list.filter(function(v){return v.views>=edges[i]&&v.views<edges[i+1];}).length;});
+  e1.innerHTML=histSvg(labels,counts,"var(--blue)");
+  var logs=list.map(function(v){return Math.log10(Math.max(v.views,1));});
+  var lo=Math.floor(Math.min.apply(null,logs)/0.3)*0.3;
+  var hi=Math.ceil(Math.max.apply(null,logs)/0.3)*0.3;
+  if(hi<=lo)hi=lo+0.3;
+  var llabels=[],lcounts=[];
+  for(var b=lo;b<hi-1e-9;b+=0.3){
+    llabels.push(b.toFixed(1));
+    lcounts.push(logs.filter(function(x){return x>=b&&x<b+0.3;}).length);
+  }
+  e2.innerHTML=histSvg(llabels,lcounts,"var(--teal)");
+}
+
+function renderChart(list){
+  var el=document.getElementById("chart");
+  if(!list.length){el.innerHTML='<p class="empty">'+esc(tr("emptyFilter"))+'</p>';return;}
+  var W=720,H=380,pl=64,pr=18,pt=16,pb=46;
+  var xs=list.map(function(v){return Math.log10(Math.max(v.dur,0.5));});
+  var ys=list.map(function(v){return Math.log10(Math.max(v.views,100));});
+  var x0=Math.min.apply(null,xs.concat([0])),x1=Math.max.apply(null,xs.concat([2.2]));
+  var y0=Math.min.apply(null,ys.concat([3.4])),y1=Math.max.apply(null,ys.concat([5.6]));
+  function X(v){return pl+(Math.log10(Math.max(v.dur,0.5))-x0)/(x1-x0)*(W-pl-pr);}
+  function Y(v){return H-pb-(Math.log10(Math.max(v.views,100))-y0)/(y1-y0)*(H-pt-pb);}
+  var s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(tr("chartAria"))+'">';
+  [10,15,20,30,45,60].forEach(function(d){
+    if(Math.log10(d)<x0||Math.log10(d)>x1)return;
+    var x=pl+(Math.log10(d)-x0)/(x1-x0)*(W-pl-pr);
+    s+='<line x1="'+x+'" y1="'+pt+'" x2="'+x+'" y2="'+(H-pb)+'" stroke="var(--line)"/>';
+    s+='<text x="'+x+'" y="'+(H-pb+20)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+d+"</text>";
+  });
+  [200000,500000,1000000,2000000,5000000].forEach(function(d){
+    if(Math.log10(d)<y0||Math.log10(d)>y1)return;
+    var y=H-pb-(Math.log10(d)-y0)/(y1-y0)*(H-pt-pb);
+    s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/>';
+    s+='<text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+compact(d)+"</text>";
+  });
+  s+='<text x="'+((pl+W-pr)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12.5" fill="var(--muted)">'+esc(tr("axisDur"))+'</text>';
+  s+='<text x="16" y="'+(H/2)+'" text-anchor="middle" font-size="12.5" fill="var(--muted)" transform="rotate(-90 16 '+(H/2)+')">'+esc(tr("axisViews"))+'</text>';
+  list.forEach(function(v){
+    var th=results[v.id].theta;
+    var col=th>=0.999?"var(--teal)":th>=0.4?"var(--blue)":"var(--red)";
+    var sel=v.id===state.selectedId;
+    s+='<circle cx="'+X(v).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(sel?10:7)+'" fill="'+col+'" fill-opacity="0.85" '+
+       'stroke="'+(sel?"var(--ink)":"var(--card)")+'" stroke-width="'+(sel?2.5:1.5)+'" data-id="'+v.id+'" style="cursor:pointer">'+
+       "<title>"+esc(displayTitle(v))+" — "+esc(tr("scoreWord"))+" "+score(th)+"</title></circle>";
+  });
+  s+="</svg>";
+  el.innerHTML=s;
+  el.querySelectorAll("circle").forEach(function(c){
+    c.addEventListener("click",function(){state.selectedId=+c.getAttribute("data-id");render();});
+  });
+}
+
+/* heatmap: satu baris per video, warna dinormalisasi 0–1 di antara video yang tampil */
+function heatColor(v){
+  v=Math.min(1,Math.max(0,v));
+  var h=v<0.5?4+(42-4)*(v/0.5):42+(165-42)*((v-0.5)/0.5);
+  return "hsl("+h.toFixed(0)+",78%,"+(v<0.5?44:36)+"%)";
+}
+function compact(n){
+  if(n>=1000000){var m=(n/1000000).toFixed(n>=10000000?0:1);
+    if(state.lang==="id")m=m.replace(".",",");
+    return m+"M";}
+  if(n>=1000){var v=(n/1000).toFixed(n>=10000?0:1);
+    if(state.lang==="id")v=v.replace(".",",");
+    return v+tr("kUnit");}
+  return fmt(n);
+}
+function renderHeatmap(list){
+  var el=document.getElementById("heatmap");
+  document.getElementById("heat-sub").textContent=
+    tf("heatSub",{n:list.length,model:state.model});
+  if(!list.length){el.innerHTML='<p class="empty">'+esc(tr("emptyFilter"))+'</p>';return;}
+  function logNorm(vals){
+    var logs=vals.map(function(x){return Math.log10(Math.max(x,0.01));});
+    var lo=Math.min.apply(null,logs),hi=Math.max.apply(null,logs);
+    return function(x){return hi===lo?1:(Math.log10(Math.max(x,0.01))-lo)/(hi-lo);};
+  }
+  var nVpm=logNorm(list.map(function(v){return v.views/v.dur;}));
+  var nVpd=logNorm(list.map(function(v){return v.views/v.days;}));
+  var nDur=logNorm(list.map(function(v){return v.dur;}));
+  var head='<div class="heat-row heat-head" aria-hidden="true"><span>'+esc(tr("heatVideo"))+"</span><span>"+esc(tr("heatScore"))+"</span>"+
+    "<span>"+esc(tr("heatVpm"))+"</span><span>"+esc(tr("heatVpd"))+"</span><span>"+esc(tr("heatShort"))+"</span></div>";
+  el.innerHTML=head+sortedList(list).map(function(v){
+    var th=results[v.id].theta;
+    function cell(norm,label){
+      return '<span class="heat-cell" style="background:'+heatColor(norm)+'">'+label+"</span>";
+    }
+    return '<button class="heat-row'+(v.id===state.selectedId?" selected":"")+'" data-id="'+v.id+'" '+
+      'aria-label="'+esc(displayTitle(v))+", "+esc(tr("scoreWord"))+" "+score(th)+'">'+
+      '<span class="heat-title"><span class="typechip '+typeClass(v.type)+'">'+esc(typeLabel(v.type))+'</span>'+
+      '<span class="ht">'+esc(displayTitle(v))+"</span></span>"+
+      cell(th,score(th))+
+      cell(nVpm(v.views/v.dur),compact(v.views/v.dur))+
+      cell(nVpd(v.views/v.days),compact(v.views/v.days))+
+      cell(1-nDur(v.dur),esc(durLabel(v)))+
+      "</button>";
+  }).join("");
+  el.querySelectorAll(".heat-row[data-id]").forEach(function(r){
+    r.addEventListener("click",function(){state.selectedId=+r.getAttribute("data-id");render();});
+  });
+}
+
+function sortedList(list){
+  var arr=list.slice();
+  if(state.sort==="eff")arr.sort(function(a,b){return results[b.id].theta-results[a.id].theta||b.views-a.views;});
+  else if(state.sort==="views")arr.sort(function(a,b){return b.views-a.views;});
+  else if(state.sort==="dur")arr.sort(function(a,b){return b.dur-a.dur;});
+  else arr.sort(function(a,b){return a.days-b.days;});
+  return arr;
+}
+
+function renderRows(list){
+  document.getElementById("rows-sub").textContent=
+    tf("rowsSub",{n:list.length,model:state.model});
+  var el=document.getElementById("rows");
+  if(!list.length){el.innerHTML='<p class="empty">'+esc(tr("rowsEmpty"))+'</p>';return;}
+  el.innerHTML=sortedList(list).map(function(v,i){
+    var th=results[v.id].theta;
+    var barCls=th>=0.999?"hi":th<0.3?"lo":"";
+    var dt=displayTitle(v);
+    return '<button class="row'+(v.id===state.selectedId?" selected":"")+'" data-id="'+v.id+'">'+
+      '<span class="rank">'+(i+1)+"</span>"+
+      '<span><span class="title">'+esc(dt)+'</span>'+
+      (dt!==v.t?'<span class="vt-original" style="display:block">'+esc(v.t)+"</span>":"")+
+      '<span class="meta"><span class="typechip '+typeClass(v.type)+'">'+esc(typeLabel(v.type))+"</span>"+
+      "<span>"+esc(dateLabel(v))+"</span><span>⏱ "+esc(durLabel(v))+"</span>"+
+      "<span>"+esc(tf("viewsMeta",{n:fmt(v.views)}))+"</span><span>"+esc(tf("vpmMeta",{n:fmt(v.views/v.dur)}))+"</span></span></span>"+
+      '<span class="score"><b>'+score(th)+"</b>"+
+      (th>=0.999?'<span class="frontier-tag">'+esc(tr("frontierTag"))+"</span>":"")+
+      '<span class="bar"><i class="'+barCls+'" style="width:'+Math.round(th*100)+'%"></i></span></span>'+
+      "</button>";
+  }).join("");
+  el.querySelectorAll(".row").forEach(function(r){
+    r.addEventListener("click",function(){state.selectedId=+r.getAttribute("data-id");render();});
+  });
+}
+
+function renderDetail(list){
+  var info=document.getElementById("detail-info");
+  var empty=document.getElementById("detail-empty");
+  var link=document.getElementById("detail-link");
+  var v=list.filter(function(x){return x.id===state.selectedId;})[0];
+  if(!v){
+    document.getElementById("detail-video-title").textContent="";
+    document.getElementById("detail-original").textContent="";
+    link.hidden=true;empty.hidden=false;
+    empty.textContent=tr("detailEmpty");
+    info.innerHTML="";
+    return;
+  }
+  var dt=displayTitle(v);
+  document.getElementById("detail-video-title").innerHTML=
+    '<span class="typechip '+typeClass(v.type)+'">'+esc(typeLabel(v.type))+"</span> "+esc(dt);
+  document.getElementById("detail-original").textContent=
+    dt!==v.t?tr("originalTitle")+": "+v.t:"";
+  empty.hidden=true;
+  if(v.yt){
+    link.hidden=false;
+    link.href="https://www.youtube.com/watch?v="+v.yt;
+    link.textContent=tr("watchYt");
+  }else{
+    link.hidden=true;
+  }
+  var r=results[v.id],th=r.theta;
+  var verdict,cls;
+  if(th>=0.999){cls="good";verdict=tr("verdictGood");}
+  else if(th>=0.5){cls="mid";verdict=tf("verdictMid",{views:fmt(v.views/th),pct:score(th*100)});}
+  else{cls="bad";verdict=tf("verdictBad",{pct:score(th*100)});}
+  var peersHtml=r.peers.length
+    ? '<h3 style="margin:16px 0 0;font-size:14px">'+esc(tr("peersTitle"))+'</h3><ul class="peers">'+
+      r.peers.map(function(p){
+        return "<li>"+esc(shortTitle(displayTitle(p.v)))+' <span class="lam">λ '+p.lam.toFixed(2)+"</span></li>";
+      }).join("")+"</ul>"
+    : "";
+  info.innerHTML=
+    '<div class="detail-score" style="color:'+(th>=0.999?"var(--teal)":th>=0.4?"var(--blue)":"var(--red)")+'">'+score(th)+"</div>"+
+    '<p class="sub" style="margin:2px 0 0">'+esc(tf("detailScoreSub",{model:state.model}))+"</p>"+
+    '<dl class="kv">'+
+    "<dt>"+esc(tr("kvDur"))+"</dt><dd>"+esc(durLabel(v))+"</dd>"+
+    "<dt>"+esc(tr("kvDays"))+"</dt><dd>"+esc(tf("daysVal",{n:v.days}))+"</dd>"+
+    "<dt>"+esc(tr("kvViews"))+"</dt><dd>"+fmt(v.views)+"</dd>"+
+    "<dt>"+esc(tr("kvVpm"))+"</dt><dd>"+fmt(v.views/v.dur)+"</dd>"+
+    "<dt>"+esc(tr("kvVpd"))+"</dt><dd>"+fmt(v.views/v.days)+"</dd>"+
+    "</dl>"+
+    '<div class="verdict '+cls+'">'+verdict+"</div>"+
+    peersHtml+
+    '<button class="del-btn" id="del-btn" type="button">'+esc(tr("deleteBtn"))+"</button>";
+  document.getElementById("del-btn").addEventListener("click",function(){
+    videos=videos.filter(function(x){return x.id!==v.id;});
+    state.selectedId=null;render();
+  });
+}
+
+function scatterSvg(list,xFn,yFn,xTicks,yTicks,xLabel,yLabel,rFn){
+  var W=560,H=340,pl=58,pr=16,pt=18,pb=46;
+  var xs=list.map(xFn),ys=list.map(yFn);
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
+  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  if(x1===x0){x1=x0+1;} if(y1===y0){y1=y0+1;}
+  var xPad=(x1-x0)*0.06,yPad=(y1-y0)*0.08;
+  x0-=xPad;x1+=xPad;y0-=yPad;y1+=yPad;
+  function X(v){return pl+(xFn(v)-x0)/(x1-x0)*(W-pl-pr);}
+  function Y(v){return H-pb-(yFn(v)-y0)/(y1-y0)*(H-pt-pb);}
+  var s='<svg viewBox="0 0 '+W+" "+H+'" role="img">';
+  xTicks.forEach(function(t){
+    if(t[0]<x0||t[0]>x1)return;
+    var x=pl+(t[0]-x0)/(x1-x0)*(W-pl-pr);
+    s+='<line x1="'+x+'" y1="'+pt+'" x2="'+x+'" y2="'+(H-pb)+'" stroke="var(--line)"/>';
+    s+='<text x="'+x+'" y="'+(H-pb+19)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)">'+esc(t[1])+"</text>";
+  });
+  yTicks.forEach(function(t){
+    if(t[0]<y0||t[0]>y1)return;
+    var y=H-pb-(t[0]-y0)/(y1-y0)*(H-pt-pb);
+    s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="var(--line)"/>';
+    s+='<text x="'+(pl-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11.5" fill="var(--muted)">'+esc(t[1])+"</text>";
+  });
+  s+='<text x="'+((pl+W-pr)/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+esc(xLabel)+"</text>";
+  s+='<text x="15" y="'+(H/2)+'" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 15 '+(H/2)+')">'+esc(yLabel)+"</text>";
+  list.forEach(function(v){
+    var th=results[v.id].theta;
+    var col=th>=0.999?"var(--teal)":th>=0.4?"var(--blue)":"var(--red)";
+    var sel=v.id===state.selectedId;
+    s+='<circle cx="'+X(v).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(rFn?rFn(v):6)+'" fill="'+col+'" fill-opacity="0.75" '+
+      'stroke="'+(sel?"var(--ink)":"var(--card)")+'" stroke-width="'+(sel?2.5:1.2)+'" data-id="'+v.id+'" style="cursor:pointer">'+
+      "<title>"+esc(displayTitle(v))+" — "+esc(tr("scoreWord"))+" "+score(th)+"</title></circle>";
+  });
+  return s+"</svg>";
+}
+function renderInteraction(list){
+  var s1=document.getElementById("scatter1"),s2=document.getElementById("scatter2"),
+      sp=document.getElementById("spearman");
+  if(list.length<3){
+    s1.innerHTML='<p class="empty">'+esc(tr("emptyData"))+"</p>";
+    s2.innerHTML=s1.innerHTML;sp.innerHTML=s1.innerHTML;
+    document.getElementById("scatter1-cap").textContent="";
+    document.getElementById("scatter2-cap").textContent="";
+    return;
+  }
+  var maxVpm=Math.max.apply(null,list.map(function(v){return v.views/v.dur;}));
+  s1.innerHTML=scatterSvg(list,
+    function(v){return Math.log10(Math.max(v.dur,0.5));},
+    function(v){return Math.log10(Math.max(v.views,100));},
+    [10,15,20,30,45,60].map(function(d){return [Math.log10(d),d+tr("minUnit")];}),
+    [200000,500000,1000000,2000000,5000000].map(function(d){return [Math.log10(d),compact(d)];}),
+    tr("axisDur"),tr("axisViews"),
+    function(v){return (4+7*Math.sqrt((v.views/v.dur)/maxVpm)).toFixed(1);});
+  s2.innerHTML=scatterSvg(list,
+    function(v){return Math.log10(Math.max(v.views,100));},
+    function(v){return results[v.id].theta;},
+    [200000,500000,1000000,2000000,5000000].map(function(d){return [Math.log10(d),compact(d)];}),
+    [0,0.25,0.5,0.75,1].map(function(d){return [d,score(d)];}),
+    tr("axisViews"),tr("colScore"),null);
+  [s1,s2].forEach(function(el){
+    el.querySelectorAll("circle").forEach(function(c){
+      c.addEventListener("click",function(){state.selectedId=+c.getAttribute("data-id");render();});
+    });
+  });
+  document.getElementById("scatter1-cap").textContent=tf("rhoDurViews",{
+    rho:rhoLabel(spearman(list.map(function(v){return v.dur;}),list.map(function(v){return v.views;}))),
+    n:list.length});
+  document.getElementById("scatter2-cap").textContent=tf("rhoViewsScore",{
+    rho:rhoLabel(spearman(list.map(function(v){return v.views;}),
+      list.map(function(v){return results[v.id].theta;}))),n:list.length});
+  var vars=[
+    ["varDur",function(v){return v.dur;}],
+    ["varDays",function(v){return v.days;}],
+    ["varViews",function(v){return v.views;}],
+    ["varVpm",function(v){return v.views/v.dur;}],
+    ["varScore",function(v){return results[v.id].theta;}]
+  ];
+  var html='<div class="sp-head"><span></span>'+vars.map(function(x){
+    return "<span>"+esc(tr(x[0]))+"</span>";}).join("")+"</div>";
+  vars.forEach(function(rowVar){
+    html+='<div class="sp-row"><span class="sp-name">'+esc(tr(rowVar[0]))+"</span>"+
+      vars.map(function(colVar){
+        var rho=spearman(list.map(rowVar[1]),list.map(colVar[1]));
+        var bg,fg="var(--ink)";
+        if(isNaN(rho)){bg="var(--chip)";}
+        else if(rho>=0){bg="hsl(174,55%,"+Math.round(92-48*rho)+"%)";if(rho>0.55)fg="#fff";}
+        else{bg="hsl(4,72%,"+Math.round(93-42*Math.abs(rho))+"%)";if(rho<-0.6)fg="#fff";}
+        return '<span class="sp-cell" style="background:'+bg+";color:"+fg+'">'+rhoLabel(rho)+"</span>";
+      }).join("")+"</div>";
+  });
+  sp.innerHTML=html;
+}
+
+function tableValue(v,key){
+  if(key==="date")return -v.days;
+  if(key==="title")return displayTitle(v);
+  if(key==="type")return typeLabel(v.type);
+  if(key==="dur")return v.dur;
+  if(key==="views")return v.views;
+  if(key==="vpm")return v.views/v.dur;
+  if(key==="days")return v.days;
+  return results[v.id]?results[v.id].theta:0;
+}
+function renderTable(list){
+  var el=document.getElementById("vtable");
+  if(!list.length){el.innerHTML='<p class="empty">'+esc(tr("emptyData"))+"</p>";return;}
+  var cols=[
+    ["date","colDate",0],["title","colTitle",0],["type","colType",0],
+    ["dur","colDur",1],["views","colViews",1],["vpm","colVpm",1],
+    ["days","colDays",1],["score","colScore",1]
+  ];
+  var arr=list.slice().sort(function(a,b){
+    var va=tableValue(a,state.tableKey),vb=tableValue(b,state.tableKey);
+    var cmp=(typeof va==="string")?va.localeCompare(vb):va-vb;
+    return cmp*state.tableDir;
+  });
+  var head="<thead><tr>"+cols.map(function(c){
+    var arrow=state.tableKey===c[0]?(state.tableDir>0?" ▲":" ▼"):"";
+    return '<th class="'+(c[2]?"num-th":"")+'"><button type="button" data-sortkey="'+c[0]+'">'+
+      esc(tr(c[1]))+arrow+"</button></th>";
+  }).join("")+'<th class="num-th">'+esc(tr("colLink"))+"</th></tr></thead>";
+  var body="<tbody>"+arr.map(function(v){
+    var dt=displayTitle(v),th=results[v.id].theta;
+    return '<tr data-id="'+v.id+'"'+(v.id===state.selectedId?' class="selected"':"")+">"+
+      '<td class="vt-date" data-label="'+esc(tr("colDate"))+'">'+esc(dateLabel(v))+"</td>"+
+      '<td class="vt-title-cell"><div class="vt-title">'+esc(dt)+"</div>"+
+      (dt!==v.t?'<div class="vt-original">'+esc(v.t)+"</div>":"")+"</td>"+
+      '<td data-label="'+esc(tr("colType"))+'"><span class="typechip '+typeClass(v.type)+'">'+esc(typeLabel(v.type))+"</span></td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colDur"))+'">'+esc(durLabel(v))+"</td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colViews"))+'">'+fmt(v.views)+"</td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colVpm"))+'">'+fmt(v.views/v.dur)+"</td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colDays"))+'">'+v.days+"</td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colScore"))+'"><b>'+score(th)+"</b></td>"+
+      '<td class="num-cell" data-label="'+esc(tr("colLink"))+'">'+
+      (v.yt?'<a class="yt-link" href="https://www.youtube.com/watch?v='+v.yt+'" target="_blank" rel="noopener">YouTube ↗</a>':"—")+
+      "</td></tr>";
+  }).join("")+"</tbody>";
+  el.innerHTML='<table class="vtable">'+head+body+"</table>";
+  el.querySelectorAll("th button[data-sortkey]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=b.getAttribute("data-sortkey");
+      if(state.tableKey===key)state.tableDir*=-1;
+      else{state.tableKey=key;state.tableDir=(key==="title"||key==="type")?1:-1;}
+      render();
+    });
+  });
+  el.querySelectorAll("tbody tr").forEach(function(r){
+    r.addEventListener("click",function(e){
+      if(e.target.closest("a"))return;
+      state.selectedId=+r.getAttribute("data-id");render();
+      var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("detail").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    });
+  });
+}
+
+/* ---------- CSV ---------- */
+function csvCell(x){
+  x=String(x===undefined||x===null?"":x);
+  return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
+}
+function downloadCsv(){
+  var head=["title_original","title_en","title_zh","type","date","duration_minutes","duration_label",
+    "days_live","views","views_per_minute","dea_model","dea_score","youtube_url"];
+  var lines=[head.join(",")];
+  sortedList(lastList).forEach(function(v){
+    lines.push([v.t,v.tEn||"",v.tZh||"",v.type,v.date||"",v.dur.toFixed(2),v.durStr||"",
+      v.days,v.views,Math.round(v.views/v.dur),state.model,
+      results[v.id]?results[v.id].theta.toFixed(4):"",
+      v.yt?"https://www.youtube.com/watch?v="+v.yt:""].map(csvCell).join(","));
+  });
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="dea-sepulang-sekolah-filtered.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function parseCsv(text){
+  var rows=[],row=[],cell="",quoted=false,i,c;
+  text=text.replace(/^\ufeff/,"");
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(quoted){
+      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else quoted=false;}
+      else cell+=c;
+    }else if(c==='"')quoted=true;
+    else if(c===","){row.push(cell);cell="";}
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";
+      if(row.length>1||row[0]!=="")rows.push(row);
+      row=[];
+    }else cell+=c;
+  }
+  row.push(cell);
+  if(row.length>1||row[0]!=="")rows.push(row);
+  return rows;
+}
+function parseDuration(str){
+  if(!str)return NaN;
+  str=String(str).trim();
+  if(str.indexOf(":")>=0){
+    var parts=str.split(":").map(function(x){return parseFloat(x);});
+    if(parts.some(isNaN))return NaN;
+    if(parts.length===2)return parts[0]+parts[1]/60;
+    if(parts.length===3)return parts[0]*60+parts[1]+parts[2]/60;
+    return NaN;
+  }
+  return parseFloat(str.replace(",","."));
+}
+function importCsv(file){
+  var msg=document.getElementById("csv-msg");
+  file.text().then(function(text){
+    var rows=parseCsv(text);
+    if(rows.length<2)throw new Error("empty");
+    var head=rows[0].map(function(h){return h.trim().toLowerCase().replace(/\s+/g,"_");});
+    function get(row,names){
+      for(var i=0;i<names.length;i++){
+        var idx=head.indexOf(names[i]);
+        if(idx>=0&&row[idx]!==undefined&&String(row[idx]).trim()!=="")return String(row[idx]).trim();
+      }
+      return "";
+    }
+    var added=[];
+    rows.slice(1).forEach(function(row){
+      var title=get(row,["title_original","title","judul","t"]);
+      var dur=parseDuration(get(row,["duration_minutes","durasi_menit","duration","durasi","dur","duration_label"]));
+      var views=parseFloat(get(row,["views","view"]).replace(/[^0-9.]/g,""));
+      if(!title||!(dur>0)||!(views>=1))return;
+      var rawType=get(row,["type","jenis"]).toLowerCase();
+      var type=rawType.indexOf("sejarah")>=0||rawType.indexOf("history")>=0||rawType.indexOf("歷史")>=0?"Sejarah":
+        rawType.indexOf("ekonomi")>=0||rawType.indexOf("econom")>=0||rawType.indexOf("business")>=0||rawType.indexOf("經濟")>=0?"Ekonomi":
+        rawType.indexOf("agama")>=0||rawType.indexOf("budaya")>=0||rawType.indexOf("relig")>=0||rawType.indexOf("culture")>=0||rawType.indexOf("宗教")>=0?"Agama & Budaya":
+        rawType.indexOf("sains")>=0||rawType.indexOf("teknologi")>=0||rawType.indexOf("science")>=0||rawType.indexOf("tech")>=0||rawType.indexOf("科學")>=0?"Sains & Teknologi":"Geopolitik";
+      var days=parseInt(get(row,["days_live","days","hari_tayang","hari"]),10);
+      added.push({id:nextId++,t:title,
+        tEn:get(row,["title_en","title_english"]),tZh:get(row,["title_zh","title_zh_tw","title_mandarin"]),
+        type:type,date:get(row,["date","tanggal"])||"video kamu",custom:true,
+        durStr:get(row,["duration_label"]),dur:dur,
+        days:days>=1?days:1,views:Math.round(views),
+        yt:parseYtId(get(row,["youtube_url","youtube","url","link"]))});
+    });
+    if(!added.length)throw new Error("none");
+    videos=videos.concat(added);
+    resetFilterState();
+    state.selectedId=added[0].id;
+    render();
+    msg.hidden=false;msg.className="csv-msg ok";
+    msg.textContent=tf("csvImported",{n:added.length});
+  }).catch(function(){
+    msg.hidden=false;msg.className="csv-msg err";
+    msg.textContent=tr("csvErr");
+  });
+}
+function resetFilterState(){
+  state.types=ALL_TYPES.slice();state.search="";state.durMin=0;state.durMax=null;
+  state.minViews=0;state.onlyFrontier=false;
+  document.getElementById("search").value="";
+  document.getElementById("min-views").value="0";
+  document.getElementById("only-frontier").checked=false;
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("[data-lang]").forEach(function(b){
+  b.addEventListener("click",function(){applyLang(b.getAttribute("data-lang"));});
+});
+document.getElementById("btn-ccr").addEventListener("click",function(){state.model="CCR";render();});
+document.getElementById("btn-bcc").addEventListener("click",function(){state.model="BCC";render();});
+document.getElementById("filter-chips").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-filter]");
+  if(!b)return;
+  var tp=b.getAttribute("data-filter"),i=state.types.indexOf(tp);
+  if(i>=0)state.types.splice(i,1);else state.types.push(tp);
+  render();
+});
+document.getElementById("search").addEventListener("input",function(e){state.search=e.target.value;render();});
+document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
+document.getElementById("dur-min").addEventListener("input",function(e){
+  state.durMin=+e.target.value;
+  if(state.durMax!==null&&state.durMin>state.durMax)state.durMax=state.durMin;
+  render();
+});
+document.getElementById("dur-max").addEventListener("input",function(e){
+  var max=+e.target.max;
+  state.durMax=(+e.target.value>=max)?null:+e.target.value;
+  if(state.durMax!==null&&state.durMax<state.durMin)state.durMin=state.durMax;
+  render();
+});
+document.getElementById("min-views").addEventListener("change",function(e){
+  state.minViews=+e.target.value;render();
+});
+document.getElementById("only-frontier").addEventListener("change",function(e){
+  state.onlyFrontier=e.target.checked;render();
+});
+document.getElementById("reset-filters").addEventListener("click",function(){
+  resetFilterState();
+  var msg=document.getElementById("csv-msg");if(msg)msg.hidden=true;
+  render();
+});
+document.getElementById("download-csv").addEventListener("click",downloadCsv);
+document.getElementById("import-csv").addEventListener("change",function(e){
+  if(e.target.files&&e.target.files[0])importCsv(e.target.files[0]);
+  e.target.value="";
+});
+document.getElementById("reset-btn").addEventListener("click",function(){
+  videos=SEED.map(function(v,i){var o=Object.assign({},v);o.id=i;return o;});
+  nextId=videos.length;state.selectedId=null;resetFilterState();render();
+});
+document.getElementById("add-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target,msg=document.getElementById("form-msg");
+  var title=f.title.value.trim();
+  var dur=parseFloat(String(f.dur.value).replace(",","."));
+  var days=parseInt(f.days.value,10);
+  var views=parseInt(f.views.value,10);
+  msg.hidden=false;
+  if(!title||!(dur>0)||!(days>=1)||!(views>=1)){
+    msg.className="form-msg err";
+    msg.textContent=tr("formErr");
+    return;
+  }
+  var v={id:nextId++,t:title,tEn:"",tZh:"",type:f.type.value,date:"video kamu",custom:true,
+    durStr:dur+" mnt",dur:dur,days:days,views:views,yt:parseYtId(f.yt.value)};
+  videos.push(v);
+  resetFilterState();
+  state.selectedId=v.id;
+  msg.className="form-msg ok";
+  msg.textContent=tf("formOk",{title:title});
+  f.reset();render();
+});
+
+applyLang("zh");
+</script>
+</body>
+</html>
